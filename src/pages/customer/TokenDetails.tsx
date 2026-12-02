@@ -46,7 +46,7 @@ export function TokenDetails() {
             </Link>
           }
         >
-          This token may belong to a previous demo session.
+          This token could not be found in your workspace.
         </EmptyState>
       </section>
     );
@@ -229,8 +229,8 @@ export function TokenDetails() {
       </div>
       <p className="disclosure">
         <Info size={14} />
-        Waiting times use the local demo estimator. Actual checkout times may
-        vary.
+        Waiting times use IntelliQ's Gradient Boosting AI estimator. Actual
+        checkout times may vary.
       </p>
     </>
   );

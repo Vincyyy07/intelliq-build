@@ -6,7 +6,7 @@
 @import "./styles/refinements.css";
 
 @theme {
-  --font-sans: "DM Sans", sans-serif;
+  --font-sans: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
   --color-primary: #5143cc;
   --color-workspace: #f7f8fb;
 }

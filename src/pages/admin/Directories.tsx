@@ -35,7 +35,7 @@ export function CustomersPage() {
       <PageTitle
         eyebrow="Admin workspace"
         title="Customer directory"
-        description="Find demo customers and inspect their current checkout status."
+        description="Find customers and inspect their current checkout status."
       />
       <section className="panel">
         <PanelHeading icon={Users} title="Customers" count={rows.length} />
@@ -211,7 +211,7 @@ export function StaffManagement() {
       <PageTitle
         eyebrow="Admin workspace"
         title="Staff management"
-        description="Coordinate your demo team and their assigned checkout counters."
+        description="Coordinate your team and their assigned checkout counters."
       />
       <section className="panel">
         <PanelHeading

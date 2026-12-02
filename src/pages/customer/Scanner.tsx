@@ -138,7 +138,7 @@ export function ScannerPage() {
               }}
             >
               <QrCode size={16} />
-              Demo QR
+              Counter QR
             </button>
           </div>
           {mode === "camera" ? (
@@ -179,7 +179,7 @@ export function ScannerPage() {
                   <span>
                     {cameraState === "loading"
                       ? "Allow camera access in your browser."
-                      : "Allow camera access, try a demo QR, or choose a counter manually."}
+                      : "Allow camera access, scan a counter QR, or choose a counter manually."}
                   </span>
                   {cameraState === "denied" && (
                     <button
@@ -199,7 +199,7 @@ export function ScannerPage() {
             </div>
           ) : (
             <div className="demo-qr-area">
-              <span className="micro-label">Demo counter QR</span>
+              <span className="micro-label">Counter QR code</span>
               <div ref={demoCode} className="qr-paper">
                 <QRCodeCanvas
                   value={qrPayload(demo)}
@@ -210,7 +210,7 @@ export function ScannerPage() {
                 />
               </div>
               <select
-                aria-label="Demo QR counter"
+                aria-label="Counter QR selector"
                 value={demo}
                 onChange={(e) => {
                   setDemo(e.target.value);
@@ -228,7 +228,7 @@ export function ScannerPage() {
                 disabled={decoding || !demo}
                 onClick={scanDemo}
               >
-                {decoding ? <Spinner /> : <ScanLine size={16} />}Scan demo QR
+                {decoding ? <Spinner /> : <ScanLine size={16} />}Scan counter QR
               </button>
             </div>
           )}

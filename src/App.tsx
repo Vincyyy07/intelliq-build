@@ -26,15 +26,22 @@ import {
 } from "@/pages/admin/Overview";
 import { CountersPage } from "@/pages/admin/Counters";
 import { CustomersPage, StaffManagement } from "@/pages/admin/Directories";
-import { authService, openDemoPreview } from "@/services/authService";
-import { resetDemo } from "@/services/store";
+import { authService, restoreSession } from "@/services/authService";
 
 function Entry() {
   const navigate = useNavigate();
   useEffect(() => {
-    openDemoPreview();
-    const u = authService.current();
-    navigate(u ? `/${u.role}/dashboard` : "/login", { replace: true });
+    let active = true;
+    void restoreSession().then((u) => {
+      if (!active) return;
+      const current = u ?? authService.current();
+      navigate(current ? `/${current.role}/dashboard` : "/login", {
+        replace: true,
+      });
+    });
+    return () => {
+      active = false;
+    };
   }, [navigate]);
   return (
     <div className="loading-page">
@@ -62,7 +69,7 @@ function ErrorPage({ unauthorized = false }: { unauthorized?: boolean }) {
       </h1>
       <p>
         {unauthorized
-          ? "Your current demo role does not have access to this page. Return to your workspace or sign in with the appropriate demo account."
+          ? "Your current role does not have access to this page. Return to your workspace or sign in with an authorized account."
           : "The page may have moved, or this link does not exist."}
       </p>
       <div className="inline-actions">
@@ -75,7 +82,7 @@ function ErrorPage({ unauthorized = false }: { unauthorized?: boolean }) {
         </Link>
         {user && (
           <Link className="btn secondary" to="/login">
-            Switch demo role
+            Switch account
           </Link>
         )}
       </div>
@@ -97,33 +104,11 @@ class AppBoundary extends Component<
         <Brand />
         <h1>Workspace unavailable</h1>
         <p>
-          Allow local browser storage, then reload. If the saved demo is
-          incompatible, restore its sample data.
+          Something interrupted the workspace. Reload to reconnect to IntelliQ.
         </p>
         <p className="small">{this.state.message}</p>
         <button className="btn primary" onClick={() => location.reload()}>
           Reload workspace
-        </button>
-        <button
-          className="btn secondary"
-          onClick={async () => {
-            if (
-              window.confirm(
-                "Replace all local demo data with the original sample workspace?",
-              )
-            ) {
-              try {
-                await resetDemo();
-                location.assign("/");
-              } catch {
-                this.setState({
-                  message: "Browser storage is blocked. Enable it and reload.",
-                });
-              }
-            }
-          }}
-        >
-          Reset demo data
         </button>
       </main>
     );

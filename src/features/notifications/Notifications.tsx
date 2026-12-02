@@ -159,7 +159,7 @@ export function NotificationCenter({ onClose }: { onClose?: () => void }) {
         {content}
         <div className="drawer-bottom">
           <ArrowUpRight size={15} />
-          Updates are scoped to your demo account.
+          Updates are scoped to your account and synced in real time.
         </div>
       </Modal>
     );

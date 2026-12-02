@@ -8,9 +8,10 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { CheckCircle2, CircleAlert, X } from "lucide-react";
-import { authService, subscribeAuth } from "@/services/authService";
-import { store } from "@/services/store";
+import { BellRing, CheckCircle2, CircleAlert, X } from "lucide-react";
+import { authService, restoreSession, subscribeAuth } from "@/services/authService";
+import { getAccessToken } from "@/services/apiClient";
+import { store, type LiveNoticeEvent } from "@/services/store";
 import { queueService } from "@/services/queueService";
 import type { DemoState, User } from "@/types";
 import { Modal } from "@/components/ui";
@@ -26,6 +27,7 @@ type Toast = { id: string; text: string; kind: "success" | "error" };
 interface AppValue {
   state: DemoState;
   user: User | null;
+  restoring: boolean;
   now: number;
   notify: (text: string, kind?: Toast["kind"]) => void;
   confirm: (options: ConfirmOptions) => Promise<boolean>;
@@ -35,7 +37,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const state = useSyncExternalStore(store.subscribe, store.get),
     userId = useSyncExternalStore(subscribeAuth, authService.userId);
   const [now, setNow] = useState(Date.now),
-    [toasts, setToasts] = useState<Toast[]>([]);
+    [restoring, setRestoring] = useState(() => Boolean(getAccessToken())),
+    [toasts, setToasts] = useState<Toast[]>([]),
+    [livePopups, setLivePopups] = useState<LiveNoticeEvent[]>([]);
   const [question, setQuestion] = useState<ConfirmOptions | null>(null),
     resolver = useRef<((n: boolean) => void) | null>(null);
   const notify = useCallback(
@@ -64,30 +68,72 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setQuestion(null);
   };
   useEffect(() => {
+    const unsubNotices = store.subscribeNotices((evt) => {
+      setLivePopups((prev) => [...prev.slice(-2), evt]);
+      window.setTimeout(() => {
+        setLivePopups((prev) => prev.filter((p) => p.id !== evt.id));
+      }, 6500);
+    });
+    void restoreSession().finally(() => setRestoring(false));
     const tick = () => {
       setNow(Date.now());
-      void queueService
-        .refreshEstimates()
-        .catch((e) => notify(errorText(e), "error"));
+      if (authService.userId()) {
+        void queueService
+          .refreshEstimates()
+          .catch((e) => notify(errorText(e), "error"));
+      }
     };
     const id = setInterval(tick, 15000);
     window.addEventListener("focus", tick);
     return () => {
+      unsubNotices();
       clearInterval(id);
       window.removeEventListener("focus", tick);
     };
   }, [notify]);
+  const currentUser = authService.current();
   return (
     <Context.Provider
       value={{
         state,
-        user: state.users.find((u) => u.id === userId) ?? null,
+        user:
+          currentUser ?? state.users.find((u) => u.id === userId) ?? null,
+        restoring,
         now: Math.max(now, Date.now()),
         notify,
         confirm,
       }}
     >
       {children}
+      <div className="live-popup-stack" aria-live="polite">
+        {livePopups.map((p) => (
+          <div
+            key={p.id}
+            className={`live-popup live-popup-${p.kind}`}
+            role="status"
+          >
+            <div className="live-popup-icon">
+              <BellRing size={18} />
+            </div>
+            <div className="live-popup-body">
+              <div className="live-popup-head">
+                <strong>{p.title}</strong>
+                <span>Just now</span>
+              </div>
+              <p>{p.body}</p>
+            </div>
+            <button
+              className="icon-button"
+              aria-label="Dismiss notification"
+              onClick={() =>
+                setLivePopups((ps) => ps.filter((x) => x.id !== p.id))
+              }
+            >
+              <X size={15} />
+            </button>
+          </div>
+        ))}
+      </div>
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className={`toast toast-${t.kind}`}>

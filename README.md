@@ -1,114 +1,169 @@
-# IntelliQ
+# IntelliQ – An Adaptive AI-Based Queue Prediction and Management System
 
-**An Adaptive AI-Based Queue Prediction and Management System**
+IntelliQ is a full-stack, real-time queue prediction and checkout management platform built with **React + TypeScript + Vite + Tailwind CSS**, **FastAPI + SQLAlchemy + Alembic**, **PostgreSQL**, **WebSockets**, and **Scikit-learn Gradient Boosting Regressors**.
 
-An adaptive queue prediction and management **frontend prototype** for retail checkout. The customer, staff, and administrator portals share one persistent local demo service. No backend, API key, or trained model is needed.
+---
 
-## Start
+## 1. Project Overview
 
-Node.js 20.19+ or 22.12+ is recommended. Dependencies and the lockfile are included in this project.
+IntelliQ coordinates **Customers**, **Counter Staff**, and **Administrators** across a synchronized workspace:
+- Customers scan signed counter QR codes (or join remotely via virtual queue/appointments), receive atomic queue tokens, and track live queue positions and AI-predicted waiting times.
+- Staff manage assigned counters, call next customers, start billing, mark service completion or no-shows, recall missed tokens, and pause/resume counters.
+- Administrators monitor live operations, manage counters/staff/priority rules, inspect peak-hour forecasts, review automatic bottleneck alerts, and act on smart staff/counter allocation recommendations.
 
-```sh
-npm ci
-npm run dev -- --host 0.0.0.0 --port 5173
+---
+
+## 2. Implemented Features
+
+- **Customer Portal**: Registration & JWT login, signed QR scan validation, atomic token generation, live queue position & people-ahead tracking, AI service/waiting-time predictions, real-time WebSocket updates, persistent notifications, token cancellation & safe counter transfers, virtual queue & appointment booking/check-in, and alternative counter recommendations.
+- **Staff Portal**: Role-protected counter queue view, call next, start billing, complete service, mark missed/no-show, recall missed tokens, pause/resume counter, and automatic background no-show expiry after configurable grace window.
+- **Admin Portal**: Counter CRUD, staff directory & counter assignment, configurable priority rules with anti-starvation aging, live queue monitor, analytics overview & charts, peak-hour demand forecasting, automatic bottleneck detection & resolution, and smart staff/counter allocation recommendations.
+
+---
+
+## 3. Technology Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript, Vite 7, Tailwind CSS v4, React Router v7, Recharts, React Hook Form, Zod, `qr-scanner`, `qrcode.react` |
+| **Backend** | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic |
+| **Database** | PostgreSQL 18 (`psycopg` v3) |
+| **Machine Learning** | Pandas, NumPy, Scikit-learn (`GradientBoostingRegressor`), Joblib, OpenPyXL |
+| **Auth & Security** | JWT (`PyJWT`), bcrypt password hashing (`passlib`), RBAC, HMAC-signed QR payloads, rate-limited auth endpoints, audit logging |
+| **Real-Time** | FastAPI WebSockets (`WS /ws/queue`) with automatic reconnect & polling fallback |
+| **Testing** | Pytest, FastAPI `TestClient`, Playwright, TypeScript (`tsc --noEmit`) |
+
+---
+
+## 4. System Architecture
+
+```mermaid
+flowchart LR
+    C[Customer / Staff / Admin Browser] -->|HTTPS REST + JWT| API[FastAPI Backend]
+    C <-->|WebSocket /ws/queue| WS[WS Connection Manager]
+    API --> SVC[Queue, Auth, Appointment, Allocation, Bottleneck & Forecast Services]
+    SVC --> ML[Gradient Boosting Models .joblib]
+    SVC --> DB[(PostgreSQL 18)]
+    BG[Asyncio No-Show Monitor] --> DB
+    BG --> WS
+    SVC --> WS
 ```
 
-Open **http://localhost:5173/**. The root opens a customer preview with a seeded token and visit history. **http://localhost:5173/login** opens the login and role shortcuts directly. An explicitly logged-out tab stays logged out.
+---
 
-## Development accounts
+## 5. Database Design
 
-| Role     | Email                    | Password   |
-| -------- | ------------------------ | ---------- |
-| Customer | `customer@intelliq.demo` | `Demo123!` |
-| Staff    | `staff@intelliq.demo`    | `Demo123!` |
-| Admin    | `admin@intelliq.demo`    | `Demo123!` |
+Normalized PostgreSQL schema (18 tables) managed via Alembic (`backend/migrations/`):
 
-These are public, development-only credentials. Do not enter real credentials. Passwords are never persisted. Tab sessions hold demo user identifiers; remember-me optionally persists only the identifier. These controls are not production authentication. Google sign-in is explicitly simulated and does not contact Google.
+1. `users` – UUID primary key, name, unique email, bcrypt `password_hash`, `role` (`customer`/`staff`/`admin`), `is_active`
+2. `customer_profiles` – phone, `default_priority_category`, `total_visits`
+3. `staff_profiles` – `employee_code`, `is_available`, `skill_tags`
+4. `counters` – unique `number`, unique `name`, `service_type`, `status` (`ACTIVE`/`PAUSED`/`OFFLINE`), `staff_id`, atomic `next_sequence`, `qr_secret_version`
+5. `staff_assignments` – historical and active staff-to-counter assignments
+6. `priority_rules` – configurable `code`, `weight`, `aging_minutes`, `aging_boost`, `requires_verification`
+7. `tokens` – atomic `number` (`C1-001`), `sequence`, `status` (`WAITING`/`CALLED`/`BILLING`/`SERVED`/`MISSED`/`CANCELLED`), priority score, timestamps, `predicted_service_min`, `entry_wait_min`
+8. `queue_events` – immutable queue lifecycle event log
+9. `service_records` – completed/missed visit metrics (`actual_wait_min`, `actual_service_min`, `outcome`)
+10. `virtual_queue_entries` – virtual queue tracking linked to `tokens`
+11. `appointment_slots` – time windows with `capacity` and `booked_count`
+12. `appointments` – customer bookings (`BOOKED`/`CHECKED_IN`/`CANCELLED`/`EXPIRED`/`COMPLETED`)
+13. `notifications` – persistent user notifications (`is_read`, `kind`, `token_id`)
+14. `prediction_logs` – ML inference audit trail (`model_type`, `features_json`, `predicted_value_min`)
+15. `counter_snapshots` – periodic counter queue & utilization snapshots
+16. `forecast_results` – persisted hourly demand forecasts & recommended counter counts
+17. `bottleneck_alerts` – detected bottlenecks (`severity`, `reason_code`, `recommendation`, `is_resolved`)
+18. `audit_logs` – security and operational audit trail
 
-## Demonstrate the whole workflow
+---
 
-1. Open the customer dashboard. The sample customer, Alex Morgan, already holds `C1-024` at Express Checkout.
-2. Select **Scan Checkout QR**. Use the rear camera, select **Demo QR** and **Scan demo QR**, or use the manual counter selector. The demo QR action actually decodes the generated QR pixels.
-3. Review the detected counter, availability, queue size, and recorded arrival time. A scan alone never creates a token. A paused counter cannot accept a new token.
-4. Continue to details. To demonstrate a new token, cancel the existing waiting token using the confirmed **Cancel existing token** action. Enter a valid name and positive integer product count, then generate a token.
-5. In another tab on the **same origin**, open `/login` and choose **Staff**. Sam Reed is initially assigned to Counter 01. Call the first customer, start billing, and mark them served. Called customers can instead be marked missed.
-6. Keep the customer token open. Its position, people ahead, waiting estimate, status, notification count, and progress update when staff acts. New customers always join at the back, even if they scanned earlier.
-7. Open `/login` in a third tab and choose **Admin**. Inspect all queues and analytics, add or edit counters, download/print counter QR codes, search customers, and reassign staff.
-8. Use the account menu's **Reset demo data** to restore the original workspace after confirmation. Reset invalidates old scan receipts and updates other tabs.
+## 6. Machine Learning Methodology & Dataset
 
-## Routes
+### Dataset (`intelliq_queue_records.xlsx`)
+- **2,000 records** (header at row 3, loaded with `skiprows=2`), **27 columns**, **0 missing values**, spanning **2026-09-01 to 2026-09-30**.
+- Service types: `standard` (1,152), `express` (646), `bulk` (202).
+- Chronological split: **80% train** (`2026-09-01` to `2026-09-24`, 1,604 rows) and **20% test** (`2026-09-25` to `2026-09-30`, 396 rows).
 
-| Portal         | Routes                                                                                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authentication | `/login`, `/unauthorized`                                                                                                                                      |
-| Customer       | `/customer/dashboard`, `/customer/scan`, `/customer/join-queue`, `/customer/token/:tokenId`, `/customer/history`, `/customer/notifications`, `/customer/guide` |
-| Staff          | `/staff/dashboard`, `/staff/queue`, `/staff/token/:tokenId`                                                                                                    |
-| Admin          | `/admin/dashboard`, `/admin/counters`, `/admin/customers`, `/admin/staff`, `/admin/monitor`, `/admin/analytics`, `/admin/token/:tokenId`                       |
+### Leakage-Free Models (`GradientBoostingRegressor`)
+1. **Service-Time Model (`service_time_model.joblib`)**:
+   - Features: `items_count`, `hour`, `day_of_week`, `is_peak_hour`, `is_weekend`, `service_type`
+   - Target: `service_time_min`
+2. **Waiting-Time Model (`waiting_time_model.joblib`)**:
+   - Features: `queue_length`, `items_count`, `avg_service_time_min`, `counters_open`, `staff_available`, `hour`, `is_peak_hour`, `day_of_week`, `is_weekend`, `service_type`
+   - Target: `waiting_time_min`
 
-Role guards protect each portal. Customer token views check ownership, and staff token views check the counter assignment. Invalid routes and unavailable tokens have recovery actions.
+### Held-Out Chronological Test Metrics (`evaluation_report.json`)
 
-## Architecture
+| Model | MAE (min) | RMSE (min) | $R^2$ |
+| :--- | :---: | :---: | :---: |
+| **Service-Time Model** | `0.4013` | `0.5001` | `0.9032` |
+| **Waiting-Time Model** | `1.2104` | `2.1715` | `0.8491` |
 
-- `src/App.tsx`: router, application entry, error handling, and role layouts.
-- `src/types/`: typed users, counters, staff assignments, tokens, events, notifications, receipts, and queue metrics.
-- `src/services/store.ts`: single versioned state snapshot, one-time seeding, transactional changes, storage-event synchronization, and explicit reset.
-- `src/services/queueService.ts`: validated scan receipts, current queue preview, atomic token issuance, state transitions, event recording, and notification reconciliation.
-- `src/services/predictionService.ts`: configurable deterministic estimator and shared queue-position selectors.
-- `src/services/authService.ts`, `counterService.ts`, `notificationService.ts`, and `analyticsService.ts`: typed service interfaces and local implementations.
-- `src/context/AppContext.tsx`: reactive store subscription, session state, periodic estimate refreshes, toasts, and confirmation dialogs.
-- `src/layouts/`, `src/features/`, `src/pages/`, and `src/components/`: role navigation, reusable workflow components, pages, and accessible UI primitives.
-- `src/styles/`: responsive design system with Tailwind CSS v4, locally hosted typography, and reduced-motion support.
-- `public/images/checkout-hero.webp`: optimized custom checkout illustration. The banner is decorative; functional counter QR codes are generated separately.
+---
 
-### Persistence and queue invariants
+## 7. Setup, Migrations & Model Training
 
-`intelliq.workspace.v1` contains the local workspace. Each write re-reads the latest snapshot under a same-origin Web Lock. An IndexedDB read/write transaction serializes the write on browsers without Web Locks. Counters have monotonically increasing sequences. Token IDs are unique, and a customer can have only one waiting, called, or billing token.
+### Environment Variables
+- Backend: copy `backend/.env.example` to `backend/.env` and set:
+  - `DATABASE_URL`
+  - `JWT_SECRET_KEY`
+  - `ACCESS_TOKEN_EXPIRE_MINUTES`
+  - `FRONTEND_ORIGIN`
+  - `MODEL_SERVICE_TIME_PATH`
+  - `MODEL_WAITING_TIME_PATH`
+  - `NO_SHOW_GRACE_SECONDS`
+- Frontend: copy `.env.example` to `.env` and set `VITE_API_BASE_URL=http://localhost:8000`.
 
-Positions are derived from the active tokens' immutable counter sequence, not from names or independent UI counters. Position 1 includes the customer currently billing, if any. The active queue includes waiting, called, and billing customers; waiting counts exclude billing. Removing a terminal token from this derived queue updates every portal consistently.
-
-Permitted transitions:
-
-| Current status            | Allowed next status        |
-| ------------------------- | -------------------------- |
-| Waiting                   | Called, Cancelled          |
-| Called                    | Billing, Missed, Cancelled |
-| Billing                   | Served                     |
-| Served, Missed, Cancelled | Terminal                   |
-
-Only the first customer at an active counter can be called or enter billing. A checkout already billing can finish while paused. Counters with active visits cannot be deleted; counters with history are retained and can be paused. Empty counters can be removed with confirmation. Staff reassignment warns when another assignment will be displaced.
-
-Notification reconciliation is centralized. Position changes and material estimate changes produce scoped notifications. Small ETA changes do not generate repeated alerts. A 15-second refresh accounts for elapsed billing time; staff progression is intentionally explicit rather than random.
-
-### Demo estimator
-
-The configurable assumptions in `predictionConfig` are **60 seconds setup + 20 seconds per product + 15 seconds handover** per customer. The estimator sums the service times of customers ahead, subtracting elapsed time for a checkout already billing. It clamps remaining service time at zero and rounds the final wait up to whole minutes. An available empty counter predicts zero wait. A paused counter reports its estimate as unavailable.
-
-Entry estimates are retained on historical tokens. Actual waiting time is calculated only when a billing-start timestamp exists. Dashboard metrics and all five Recharts visualizations use the persisted demo records. This is **not trained ML inference**.
-
-### Backend migration
-
-Replace the local service adapters with authenticated HTTP requests. Move authorization, scan timestamps, queue sequencing, duplicate-prevention checks, legal transitions, and atomic writes to the server. Keep the queue order and data contracts used by the UI. Have the prediction adapter call the Python model, and update the external store from server snapshots and WebSocket/SSE events. Configure real Google OAuth with a backend or identity provider.
-
-The local timestamp is a browser timestamp, not an authoritative arrival record. QR payloads are versioned structured identifiers checked against known counters. They are not proof of physical presence or a production security boundary.
-
-## Verification
-
-```sh
-npx tsc --noEmit
-npm run build
-npx playwright install --with-deps chromium
-npx playwright test
+### Backend Setup
+```powershell
+cd backend
+py -m pip install -r requirements.txt
+py -m alembic upgrade head
+py -m app.ml.train_models
+py -m app.seed
+py -m uvicorn app.main:app --reload --port 8000
 ```
 
-The Playwright configuration starts Vite if necessary. Each test uses isolated browser storage. The suite covers email and shortcut sign-in, remember-me, Google simulation, restricted routes, real QR decoding, a synthetic camera stream, manual fallback, invalid inputs, paused counters, duplicate issuance, concurrent tabs, FIFO positions, elapsed-billing estimates, the complete checkout lifecycle, history, notifications, admin operations, printable/downloadable QR output, persisted refreshes, confirmed resets, and responsive layouts from 320 to 1440 pixels.
+### Frontend Setup
+```powershell
+npm install
+npm run dev
+```
 
-`npm run build` produces `dist/`. For deployment, configure your host to serve `index.html` for client-side routes. Local font and illustration assets must be served with the rest of `dist/`.
+---
 
-See `VERIFICATION.md` for the acceptance checklist. Demonstration screenshots and a tested printable QR sheet are in `artifacts/`.
+## 8. API Documentation
 
-## Boundaries
+Interactive Swagger docs are available at `http://localhost:8000/docs` when the backend is running.
 
-- Data synchronization is limited to tabs in the same browser profile and origin. It is not cross-device or real multi-user synchronization.
-- Camera scanning needs a supported browser, a camera, permission, and a secure context (HTTPS or localhost). A phone accessing a plain LAN HTTP address may need manual selection or demo QR mode.
-- Physical device camera behavior depends on the browser and hardware. Automated tests use real QR decoding with a synthetic video stream rather than a physical camera.
-- Clearing browser data removes local records. No data is sent to a backend, identity provider, or ML model.
+- **Auth & Users**: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`, `GET /api/users`, `POST /api/users/staff`, `PATCH /api/users/me`
+- **Counters**: `GET /api/counters`, `POST /api/counters`, `PUT /api/counters/{id}`, `DELETE /api/counters/{id}`, `POST /api/counters/{id}/assign`, `GET /api/counters/{id}/qr`
+- **Queue**: `POST /api/queue/scan/validate`, `POST /api/queue/tokens`, `GET /api/queue/my-tokens`, `GET /api/queue/tokens/{id}`, `GET /api/queue/counters/{id}/status`, `POST /api/queue/tokens/{id}/cancel`, `POST /api/queue/tokens/{id}/transfer`, `GET /api/queue/recommendations`, `GET /api/queue/workspace`
+- **Staff**: `POST /api/staff/tokens/{id}/call`, `start`, `complete`, `miss`, `recall`; `POST /api/staff/counters/{id}/pause`, `resume`
+- **Predictions**: `POST /api/predictions/service-time`, `POST /api/predictions/waiting-time`, `GET /api/predictions/history`, `GET /api/predictions/evaluation`
+- **Appointments**: `GET/POST /api/appointments/slots`, `POST /api/appointments`, `GET /api/appointments/my-appointments`, `PATCH/DELETE /api/appointments/{id}`, `POST /api/appointments/{id}/check-in`
+- **Notifications**: `GET /api/notifications`, `PATCH /api/notifications/{id}/read`, `PATCH /api/notifications/read-all`
+- **Analytics & Admin**: `GET /api/analytics/overview`, `queue`, `peak-hours`, `forecasts`, `bottlenecks`, `POST /api/analytics/bottlenecks/{id}/resolve`, `GET /api/analytics/allocation-recommendations`, `GET/POST/PUT /api/admin/priority-rules`
+- **WebSocket**: `WS /ws/queue?token=<jwt>`
+
+---
+
+## 9. Testing
+
+- **Backend**: `cd backend && py -m pytest -v`
+- **Frontend TypeScript & Build**: `npx tsc --noEmit && npm run build`
+
+---
+
+## 10. Deployment Notes
+
+- Build frontend static bundle with `npm run build` (`dist/index.html`).
+- Run FastAPI behind Gunicorn/Uvicorn workers (`uvicorn app.main:app --host 0.0.0.0 --port 8000`) with a managed PostgreSQL instance and production `JWT_SECRET_KEY` and `FRONTEND_ORIGIN`.
+- Run `alembic upgrade head` during release before starting application workers.
+
+---
+
+## 11. Known Limitations & Future Enhancements
+
+- **Browser Push Notifications**: Browser notifications work while the web app is open and notification permission is granted; background push when all browser tabs are closed requires VAPID Web Push subscription infrastructure (future enhancement).
+- **Google OAuth**: Standard email/password + JWT authentication is implemented; Google OAuth can be added once OAuth client credentials are configured.
+- **Rate Limiter Storage**: Auth rate limiting currently uses an in-memory sliding window per process; for multi-instance horizontal scaling, move the rate-limit store to Redis.

@@ -175,3 +175,659 @@
     font-size: 8.7px;
   }
 }
+
+/* ==========================================================================
+   Apple Liquid Glass Theme + SF Pro / SF Compact / SF Mono / New York
+   ========================================================================== */
+:root {
+  --font-display: "Poppins", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --font-compact: "Poppins", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: "New York", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+
+  --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-liquid: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --lg-surface: rgba(255, 255, 255, 0.64);
+  --lg-surface-strong: rgba(255, 255, 255, 0.78);
+  --lg-surface-subtle: rgba(255, 255, 255, 0.46);
+  --lg-border: rgba(255, 255, 255, 0.72);
+  --lg-border-outer: rgba(15, 23, 42, 0.08);
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+  --lg-shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  --lg-shadow-md: 0 14px 36px rgba(15, 23, 42, 0.08),
+    0 2px 8px rgba(15, 23, 42, 0.04);
+  --lg-shadow-lg: 0 28px 60px rgba(15, 23, 42, 0.14),
+    0 6px 16px rgba(15, 23, 42, 0.06);
+
+  --ink-primary: #1d1d1f;
+  --ink-secondary: #424245;
+  --ink-muted: #5e5e63;
+}
+
+html {
+  font-size: 16px;
+  min-height: 100%;
+}
+
+html,
+body {
+  min-height: 100%;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--ink-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  background:
+    radial-gradient(circle at 10% 6%, rgba(99, 102, 241, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.13), transparent 40%),
+    radial-gradient(circle at 52% 92%, rgba(168, 85, 247, 0.09), transparent 46%),
+    #eef1f8;
+  background-attachment: fixed;
+}
+
+.login-page,
+.app-shell {
+  min-height: 100vh;
+}
+
+/* Typography Hierarchy & Accessibility Scaling */
+h1,
+h2,
+h3,
+.page-title h1 {
+  font-family: var(--font-display);
+  color: var(--ink-primary);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+}
+
+.page-title h1 {
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+}
+
+.panel-heading h2 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  letter-spacing: -0.022em;
+  color: var(--ink-primary);
+}
+
+.eyebrow {
+  font-family: var(--font-compact);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #4338ca;
+}
+
+.hero-copy .editorial-accent,
+.login-intro .eyebrow {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.login-form-area > .muted {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.steps-list strong {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink-primary);
+}
+
+.steps-list p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.notice-copy > span {
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.micro-label,
+.data-table th,
+.notice-copy small,
+.field-label {
+  font-family: var(--font-compact);
+  font-size: max(11.5px, 0.74rem);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.ticket-stub > strong,
+.token-link,
+.metric-card strong,
+.ticket-metrics strong,
+code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+@keyframes iosPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes iosPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes iosToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Liquid Glass Header & Navigation */
+.app-header {
+  background: var(--lg-surface-strong);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border-bottom: 1px solid var(--lg-border-outer);
+  box-shadow: var(--lg-highlight), 0 4px 20px rgba(15, 23, 42, 0.04);
+  transition: background-color 0.28s var(--ease-liquid),
+    box-shadow 0.28s var(--ease-liquid);
+}
+
+.main-content,
+.dashboard-enter {
+  animation: iosPageIn 0.38s var(--ease-liquid) both;
+}
+
+/* Liquid Glass Cards & Surfaces */
+.panel,
+.metric-card,
+.staff-counter-banner,
+.login-layout,
+.ticket-paper {
+  background: var(--lg-surface);
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border-radius: 22px;
+  border: 1px solid var(--lg-border);
+  outline: 1px solid var(--lg-border-outer);
+  box-shadow: var(--lg-highlight), var(--lg-shadow-sm);
+  transition: transform 0.3s var(--ease-liquid),
+    box-shadow 0.3s var(--ease-liquid),
+    background-color 0.3s var(--ease-liquid);
+}
+
+.login-form-area {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* Indigo Liquid Glass Hero Sections (preserve white/lavender contrast) */
+.login-intro {
+  background: linear-gradient(
+    145deg,
+    rgba(56, 46, 182, 0.96) 0%,
+    rgba(79, 70, 229, 0.9) 100%
+  );
+  color: #ffffff;
+}
+
+.login-intro h1 {
+  color: #ffffff;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  letter-spacing: -0.034em;
+}
+
+.login-intro .eyebrow {
+  color: #dcd6ff;
+}
+
+.login-intro > p {
+  color: #e4e0ff;
+}
+
+.checkout-hero {
+  background: linear-gradient(
+    135deg,
+    rgba(56, 46, 182, 0.95) 0%,
+    rgba(79, 70, 229, 0.88) 100%
+  );
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), var(--lg-shadow-md);
+  color: #ffffff;
+  isolation: isolate;
+}
+
+.checkout-hero .hero-copy h2 {
+  color: #ffffff;
+  letter-spacing: -0.028em;
+}
+
+.checkout-hero .hero-eyebrow {
+  color: #dcd6ff;
+}
+
+.checkout-hero .hero-copy p {
+  color: #e6e3ff;
+}
+
+@media (max-width: 680px) {
+  .checkout-hero .hero-copy {
+    max-width: 66%;
+  }
+  .checkout-hero .hero-art {
+    opacity: 0.45;
+  }
+}
+
+.panel:hover,
+.metric-card:hover {
+  background: var(--lg-surface-strong);
+  box-shadow: var(--lg-highlight), var(--lg-shadow-md);
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+}
+
+.notice-panel .notice-row {
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 14px;
+  margin: 4px 10px;
+  border-bottom: 0;
+  transition: background-color 0.2s var(--ease-liquid);
+}
+
+.notice-panel .notice-row:hover {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* Liquid Glass Pills & Controls */
+.nav-item {
+  border-radius: 999px;
+  font-family: var(--font-compact);
+  font-weight: 550;
+  color: var(--ink-secondary);
+  transition: background-color 0.24s var(--ease-liquid),
+    color 0.24s var(--ease-liquid),
+    box-shadow 0.24s var(--ease-liquid),
+    transform 0.18s var(--ease-liquid);
+}
+
+.nav-item.active {
+  background: rgba(255, 255, 255, 0.88);
+  color: #3730a3;
+  box-shadow: var(--lg-highlight), 0 4px 12px rgba(67, 56, 202, 0.12);
+}
+
+.nav-item:active {
+  transform: scale(0.965);
+}
+
+.btn {
+  border-radius: 999px;
+  font-family: var(--font-compact);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.24s var(--ease-liquid),
+    box-shadow 0.24s var(--ease-liquid),
+    background-color 0.24s var(--ease-liquid),
+    border-color 0.24s var(--ease-liquid),
+    opacity 0.2s var(--ease-liquid);
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, #6155e2 0%, #4b3ec7 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 20px rgba(79, 70, 229, 0.28);
+}
+
+.btn.secondary,
+.btn.glass {
+  background: var(--lg-surface-strong);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--lg-border-outer);
+  box-shadow: var(--lg-highlight), 0 2px 8px rgba(15, 23, 42, 0.04);
+  color: var(--ink-primary);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.icon-button,
+.profile-button {
+  border-radius: 999px;
+  transition: background-color 0.22s var(--ease-liquid),
+    transform 0.18s var(--ease-liquid);
+}
+
+.profile-button:hover,
+.icon-button:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.icon-button:active,
+.profile-button:active {
+  transform: scale(0.95);
+}
+
+/* Liquid Glass Overlays (Menus, Modals, Drawers, Toasts) */
+.account-menu,
+.modal-card,
+.modal-drawer {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(32px) saturate(210%);
+  -webkit-backdrop-filter: blur(32px) saturate(210%);
+  border-radius: 22px;
+  border: 1px solid var(--lg-border);
+  outline: 1px solid var(--lg-border-outer);
+  box-shadow: var(--lg-highlight), var(--lg-shadow-lg);
+  animation: iosPopIn 0.28s var(--ease-liquid) both;
+}
+
+.toast {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border: 1px solid var(--lg-border);
+  outline: 1px solid var(--lg-border-outer);
+  border-radius: 18px;
+  box-shadow: var(--lg-highlight), var(--lg-shadow-md);
+  animation: iosToastIn 0.3s var(--ease-liquid) both;
+}
+
+.input-icon,
+input,
+select,
+textarea {
+  border-radius: 14px;
+  transition: border-color 0.22s var(--ease-liquid),
+    box-shadow 0.22s var(--ease-liquid),
+    background-color 0.22s var(--ease-liquid);
+}
+
+.input-icon {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.input-icon input {
+  background: transparent;
+  border-radius: 0;
+}
+
+.counter-activity a,
+.data-table tbody tr {
+  transition: background-color 0.22s var(--ease-liquid),
+    transform 0.22s var(--ease-liquid);
+}
+
+.counter-activity a:hover {
+  background: rgba(255, 255, 255, 0.72);
+  transform: translateX(3px);
+}
+
+.app-footer {
+  background: var(--lg-surface-subtle);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--lg-border);
+  outline: 1px solid var(--lg-border-outer);
+  border-radius: 18px;
+  padding-inline: 18px;
+  margin-bottom: 16px;
+}
+
+/* Staff & Admin Portal Liquid Glass Polish */
+.staff-counter-banner {
+  padding: 20px 24px;
+}
+
+.analytics-note,
+.demo-label,
+.date-label {
+  background: var(--lg-surface-strong);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--lg-border);
+  outline: 1px solid var(--lg-border-outer);
+  border-radius: 999px;
+  box-shadow: var(--lg-highlight), 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.data-table th {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.data-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints: Mobile (<=640px), Tablet (641-1024px), Desktop
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .main-content {
+    padding-inline: 18px;
+  }
+  .admin-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .two-column,
+  .detail-layout {
+    grid-template-columns: 1fr;
+  }
+  .login-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .staff-counter-banner {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+  .main-nav.mobile-open {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    border-radius: 18px;
+    border: 1px solid var(--lg-border);
+    box-shadow: var(--lg-shadow-lg);
+    padding: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding-inline: 14px;
+  }
+  .metrics-grid,
+  .admin-metrics,
+  .facts-grid,
+  .detail-metrics {
+    grid-template-columns: 1fr;
+  }
+  .role-shortcuts {
+    grid-template-columns: 1fr;
+  }
+  .dialog-actions {
+    flex-direction: column-reverse;
+  }
+  .dialog-actions .btn {
+    width: 100%;
+  }
+  .app-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .table-scroll {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ==========================================================================
+   Real-Time Liquid Glass Pop-Up Notifications
+   ========================================================================== */
+@keyframes iosNoticeDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.live-popup-stack {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.live-popup {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(30px) saturate(210%);
+  -webkit-backdrop-filter: blur(30px) saturate(210%);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  outline: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 42px rgba(15, 23, 42, 0.14),
+    0 4px 12px rgba(79, 70, 229, 0.08);
+  animation: iosNoticeDrop 0.34s var(--ease-liquid) both;
+}
+
+.live-popup-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #6155e2, #4b3ec7);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+}
+
+.live-popup-called .live-popup-icon,
+.live-popup-served .live-popup-icon {
+  background: linear-gradient(145deg, #10b981, #059669);
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.28);
+}
+
+.live-popup-missed .live-popup-icon,
+.live-popup-cancelled .live-popup-icon {
+  background: linear-gradient(145deg, #f43f5e, #e11d48);
+  box-shadow: 0 6px 14px rgba(244, 63, 94, 0.26);
+}
+
+.live-popup-paused .live-popup-icon {
+  background: linear-gradient(145deg, #f59e0b, #d97706);
+  box-shadow: 0 6px 14px rgba(245, 158, 11, 0.26);
+}
+
+.live-popup-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.live-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.live-popup-head strong {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ink-primary);
+}
+
+.live-popup-head span {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.live-popup-body p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 640px) {
+  .live-popup-stack {
+    top: 68px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

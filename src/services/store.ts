@@ -1,35 +1,207 @@
-import { type DemoState, type Notice, type NoticeKind } from "@/types";
-import { seedDemo } from "./seed";
-import { uid } from "@/utils/format";
+import type {
+  Counter,
+  CounterStatus,
+  DemoState,
+  Notice,
+  NoticeKind,
+  QueueEvent,
+  Role,
+  Token,
+  TokenStatus,
+  User,
+} from "@/types";
+import {
+  WS_BASE_URL,
+  apiRequest,
+  getAccessToken,
+  registerUnauthorizedHandler,
+} from "./apiClient";
 
-export const STATE_KEY = "intelliq.workspace.v1";
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((fn) => fn());
-function readPersisted(): DemoState | null {
-  const raw = localStorage.getItem(STATE_KEY);
-  if (!raw) return null;
-  const parsed = JSON.parse(raw) as DemoState;
-  if (
-    parsed.version !== 1 ||
-    !Array.isArray(parsed.tokens) ||
-    !Array.isArray(parsed.counters) ||
-    !Array.isArray(parsed.users) ||
-    !Array.isArray(parsed.notifications)
-  )
-    throw new Error(
-      "This workspace is not compatible. Reset demo data to recover.",
-    );
-  return parsed;
+export interface LiveNoticeEvent {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  tokenId?: string;
 }
-let snapshot: DemoState;
+
+const listeners = new Set<() => void>();
+const noticeListeners = new Set<(event: LiveNoticeEvent) => void>();
+const emit = () => listeners.forEach((fn) => fn());
+const emitNotice = (event: LiveNoticeEvent) =>
+  noticeListeners.forEach((fn) => fn(event));
+
+const emptyState = (): DemoState => ({
+  version: 1,
+  generation: "backend",
+  revision: 0,
+  createdAt: Date.now(),
+  users: [],
+  counters: [],
+  tokens: [],
+  events: [],
+  notifications: [],
+  sequences: {},
+  nextCounter: 1,
+});
+
+let snapshot: DemoState = emptyState();
+let currentUser: User | null = null;
+let socket: WebSocket | null = null;
+let reconnectTimer: number | null = null;
+let hydratePromise: Promise<void> | null = null;
+
+interface BackendUser {
+  id: string;
+  name: string;
+  email: string;
+  role: Role | string;
+}
+
+interface BackendCounter {
+  id: string;
+  number: number;
+  name: string;
+  status: CounterStatus;
+  staff_id: string | null;
+  next_sequence: number;
+  created_at: string;
+}
+
+interface BackendToken {
+  id: string;
+  number: string;
+  sequence: number;
+  counter_id: string;
+  customer_id: string;
+  customer_name: string;
+  product_count: number;
+  status: TokenStatus;
+  arrival_at: string;
+  created_at: string;
+  updated_at: string;
+  called_at: string | null;
+  billing_at: string | null;
+  completed_at: string | null;
+  entry_wait_min: number;
+  last_reported_wait_min: number;
+  predicted_service_min?: number;
+  estimated_wait_min?: number | null;
+  position?: number | null;
+  people_ahead?: number;
+  priority_category?: string;
+  is_virtual?: boolean;
+}
+
+interface BackendNotification {
+  id: string;
+  user_id: string;
+  kind: NoticeKind;
+  title: string;
+  body: string;
+  created_at: string;
+  is_read: boolean;
+  token_id: string | null;
+}
+
+interface WorkspacePayload {
+  user: BackendUser;
+  users: BackendUser[];
+  counters: BackendCounter[];
+  tokens: BackendToken[];
+  notifications: BackendNotification[];
+  events: QueueEvent[];
+}
+
+const ts = (iso: string | null | undefined) =>
+  iso ? new Date(iso).getTime() : undefined;
+
+function mapWorkspace(data: WorkspacePayload): DemoState {
+  const users: User[] = data.users.map((u) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: u.role as User["role"],
+  }));
+
+  const counters: Counter[] = data.counters.map((c) => ({
+    id: c.id,
+    number: c.number,
+    name: c.name,
+    status: c.status === "PAUSED" ? "PAUSED" : "ACTIVE",
+    staffId: c.staff_id,
+    createdAt: ts(c.created_at) ?? Date.now(),
+  }));
+
+  const tokens: Token[] = data.tokens.map((t) => ({
+    id: t.id,
+    number: t.number,
+    sequence: t.sequence,
+    counterId: t.counter_id,
+    customerId: t.customer_id,
+    customerName: t.customer_name,
+    productCount: t.product_count,
+    status: t.status,
+    arrivalAt: ts(t.arrival_at) ?? Date.now(),
+    createdAt: ts(t.created_at) ?? Date.now(),
+    updatedAt: ts(t.updated_at) ?? Date.now(),
+    calledAt: ts(t.called_at),
+    billingAt: ts(t.billing_at),
+    completedAt: ts(t.completed_at),
+    entryWait: t.entry_wait_min,
+    lastReportedWait: t.last_reported_wait_min,
+  }));
+
+  const notifications: Notice[] = data.notifications.map((n) => ({
+    id: n.id,
+    userId: n.user_id,
+    kind: n.kind,
+    title: n.title,
+    body: n.body,
+    at: ts(n.created_at) ?? Date.now(),
+    read: n.is_read,
+    tokenId: n.token_id ?? undefined,
+  }));
+
+  const sequences: Record<string, number> = {};
+  for (const c of data.counters) sequences[c.id] = c.next_sequence;
+
+  return {
+    version: 1,
+    generation: "backend",
+    revision: snapshot.revision + 1,
+    createdAt: snapshot.createdAt,
+    users,
+    counters,
+    tokens,
+    events: data.events,
+    notifications,
+    sequences,
+    nextCounter:
+      counters.reduce((m, c) => Math.max(m, c.number), 0) + 1,
+  };
+}
+
+function maybeShowBrowserNotice(title: string, body: string) {
+  if (
+    typeof Notification !== "undefined" &&
+    Notification.permission === "granted" &&
+    document.visibilityState !== "visible"
+  ) {
+    try {
+      new Notification(title, { body });
+    } catch {
+      // Ignore browser notification restrictions
+    }
+  }
+}
+
 export const store = {
   get(): DemoState {
-    if (!snapshot) {
-      const saved = readPersisted();
-      snapshot = saved ?? seedDemo();
-      if (!saved) localStorage.setItem(STATE_KEY, JSON.stringify(snapshot));
-    }
     return snapshot;
+  },
+  currentUser(): User | null {
+    return currentUser;
   },
   subscribe(fn: () => void) {
     listeners.add(fn);
@@ -37,86 +209,116 @@ export const store = {
       listeners.delete(fn);
     };
   },
-};
-window.addEventListener("storage", (e) => {
-  if (e.key === STATE_KEY && e.newValue) {
-    snapshot = readPersisted()!;
-    emit();
-  }
-});
+  subscribeNotices(fn: (event: LiveNoticeEvent) => void) {
+    noticeListeners.add(fn);
+    return () => {
+      noticeListeners.delete(fn);
+    };
+  },
+  async hydrate(): Promise<void> {
+    if (!getAccessToken()) {
+      currentUser = null;
+      snapshot = emptyState();
+      emit();
+      return;
+    }
+    if (hydratePromise) return hydratePromise;
+    hydratePromise = (async () => {
+      try {
+        const data = await apiRequest<WorkspacePayload>("/api/queue/workspace");
+        currentUser = {
+          id: data.user.id,
+          name: data.user.name,
+          email: data.user.email,
+          role: data.user.role as User["role"],
+        };
+        snapshot = mapWorkspace(data);
+        emit();
+      } finally {
+        hydratePromise = null;
+      }
+    })();
+    return hydratePromise;
+  },
+  connectRealtime(): void {
+    const token = getAccessToken();
+    if (!token) return;
+    if (
+      socket &&
+      (socket.readyState === WebSocket.OPEN ||
+        socket.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
 
-// IndexedDB read/write transactions serialize writers on browsers without Web Locks.
-async function withWriteLock<T>(work: () => T): Promise<T> {
-  if (navigator.locks)
-    return navigator.locks.request("intelliq-workspace-write", work);
-  return new Promise<T>((resolve, reject) => {
-    const open = indexedDB.open("intelliq-locks", 1);
-    open.onupgradeneeded = () => open.result.createObjectStore("mutex");
-    open.onerror = () =>
-      reject(
-        new Error(
-          "Local storage is unavailable. Enable browser storage and try again.",
-        ),
+    try {
+      const ws = new WebSocket(
+        `${WS_BASE_URL}/ws/queue?token=${encodeURIComponent(token)}`,
       );
-    open.onsuccess = () => {
-      const db = open.result,
-        tx = db.transaction("mutex", "readwrite");
-      let result: T;
-      tx.objectStore("mutex").get("writer").onsuccess = () => {
+      socket = ws;
+
+      ws.onmessage = (event) => {
         try {
-          result = work();
-        } catch (e) {
-          tx.abort();
-          reject(e);
+          const msg = JSON.parse(event.data) as {
+            type?: string;
+            kind?: string;
+            title?: string;
+            body?: string;
+            token_id?: string | null;
+          };
+          if (msg.type === "notification" && msg.title && msg.body) {
+            emitNotice({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              kind: msg.kind ?? "created",
+              title: msg.title,
+              body: msg.body,
+              tokenId: msg.token_id ?? undefined,
+            });
+            maybeShowBrowserNotice(msg.title, msg.body);
+          }
+          if (msg.type === "queue_updated" || msg.type === "notification") {
+            void store.hydrate();
+          }
+        } catch {
+          // Ignore malformed WS frame
         }
       };
-      tx.oncomplete = () => {
-        db.close();
-        resolve(result);
+
+      ws.onclose = () => {
+        if (socket === ws) socket = null;
+        if (getAccessToken() && reconnectTimer === null) {
+          reconnectTimer = window.setTimeout(() => {
+            reconnectTimer = null;
+            store.connectRealtime();
+          }, 5000);
+        }
       };
-      tx.onabort = tx.onerror = () => {
-        db.close();
-        reject(tx.error ?? new Error("The queue update could not be saved."));
-      };
-    };
-  });
-}
-export async function transaction<T>(change: (s: DemoState) => T): Promise<T> {
-  return withWriteLock(() => {
-    const next = readPersisted() ?? structuredClone(store.get());
-    const result = change(next);
-    next.revision++;
-    localStorage.setItem(STATE_KEY, JSON.stringify(next));
-    snapshot = next;
+    } catch {
+      // Polling fallback in AppContext handles updates if WebSocket fails
+    }
+  },
+  disconnectRealtime(): void {
+    if (reconnectTimer !== null) {
+      window.clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    if (socket) {
+      socket.close();
+      socket = null;
+    }
+  },
+  clear(): void {
+    store.disconnectRealtime();
+    currentUser = null;
+    snapshot = emptyState();
     emit();
-    return result;
-  });
-}
-export function addNotice(
-  s: DemoState,
-  userId: string,
-  kind: NoticeKind,
-  title: string,
-  body: string,
-  tokenId?: string,
-) {
-  const notice: Notice = {
-    id: uid(),
-    userId,
-    kind,
-    title,
-    body,
-    at: Date.now(),
-    read: false,
-    tokenId,
-  };
-  s.notifications.unshift(notice);
-}
-export async function resetDemo() {
-  await withWriteLock(() => {
-    const fresh = seedDemo();
-    localStorage.setItem(STATE_KEY, JSON.stringify(fresh));
-    snapshot = fresh;
-    emit();
-  });
+  },
+};
+
+registerUnauthorizedHandler(() => {
+  store.clear();
+});
+
+export async function resetDemo(): Promise<void> {
+  await store.hydrate();
 }

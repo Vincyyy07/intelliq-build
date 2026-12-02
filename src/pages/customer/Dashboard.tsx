@@ -104,7 +104,7 @@ export function ActiveTicket() {
                 </>
               )}
             </strong>
-            <small>demo estimate</small>
+            <small>AI estimate</small>
           </div>
         </div>
       </div>
@@ -208,7 +208,7 @@ export default function CustomerDashboard() {
   return (
     <div className="dashboard-enter">
       <PageTitle
-        eyebrow="Customer workspace / Demo"
+        eyebrow="Customer workspace"
         title={`Welcome back, ${user!.name.split(" ")[0]}`}
         description="Your checkout activity, all in one place."
         action={

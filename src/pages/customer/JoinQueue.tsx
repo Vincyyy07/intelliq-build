@@ -216,7 +216,7 @@ export function JoinQueuePage() {
             <LiveLabel />
             <p className="disclosure">
               <Info size={15} />
-              Position includes anyone currently billing. Position and demo
+              Position includes anyone currently billing. Position and AI wait
               estimates are rechecked when your token is generated.
             </p>
           </div>

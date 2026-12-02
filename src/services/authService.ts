@@ -1,75 +1,123 @@
 import type { Role, User } from "@/types";
+import {
+  apiRequest,
+  clearAccessToken,
+  getAccessToken,
+  setAccessToken,
+} from "./apiClient";
 import { store } from "./store";
 
-export const DEMO_PASSWORD = "Demo123!";
-const SESSION = "intelliq.session",
-  REMEMBER = "intelliq.remember";
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
+
+interface AuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    role: Role;
+  };
+}
+
 export interface AuthService {
   userId(): string | null;
   current(): User | null;
   login(email: string, password: string, remember: boolean): Promise<User>;
-  demo(role: Role, remember?: boolean): User;
+  register(
+    name: string,
+    email: string,
+    password: string,
+    remember?: boolean,
+  ): Promise<User>;
+  quickLogin(role: Role, remember?: boolean): Promise<User>;
   logout(): void;
 }
-function establish(id: string, remember: boolean) {
-  sessionStorage.setItem(SESSION, id);
-  if (remember) localStorage.setItem(REMEMBER, id);
-  else localStorage.removeItem(REMEMBER);
-  emit();
-  return store.get().users.find((u) => u.id === id)!;
-}
+
 export const authService: AuthService = {
   userId() {
-    let id = sessionStorage.getItem(SESSION);
-    if (!id) {
-      id = localStorage.getItem(REMEMBER);
-      if (id) sessionStorage.setItem(SESSION, id);
-    }
-    return id && id !== "signed-out" ? id : null;
+    if (!getAccessToken()) return null;
+    return store.currentUser()?.id ?? null;
   },
   current() {
-    return store.get().users.find((u) => u.id === this.userId()) ?? null;
+    if (!getAccessToken()) return null;
+    return store.currentUser();
   },
   async login(email, password, remember) {
-    await new Promise((r) => setTimeout(r, 260));
-    const user = store
-      .get()
-      .users.find(
-        (u) =>
-          ["admin", "customer", "staff"].includes(u.id) &&
-          u.email === email.trim().toLowerCase(),
-      );
-    if (!user || password !== DEMO_PASSWORD)
-      throw new Error(
-        "That email and password do not match a demo account. Use the development credentials below.",
-      );
-    return establish(user.id, remember);
+    const res = await apiRequest<AuthTokenResponse>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        password,
+      }),
+    });
+    setAccessToken(res.access_token, remember);
+    await store.hydrate();
+    store.connectRealtime();
+    emit();
+    return res.user;
   },
-  demo(role, remember = false) {
-    return establish(role, remember);
+  async register(name, email, password, remember = false) {
+    const res = await apiRequest<AuthTokenResponse>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+      }),
+    });
+    setAccessToken(res.access_token, remember);
+    await store.hydrate();
+    store.connectRealtime();
+    emit();
+    return res.user;
+  },
+  async quickLogin(role, remember = false) {
+    const emailMap: Record<Role, string> = {
+      customer: "customer@intelliq.demo",
+      staff: "staff@intelliq.demo",
+      admin: "admin@intelliq.demo",
+    };
+    return this.login(emailMap[role], "Demo123!", remember);
   },
   logout() {
-    sessionStorage.setItem(SESSION, "signed-out");
-    localStorage.removeItem(REMEMBER);
-    sessionStorage.removeItem("intelliq.scan");
+    if (getAccessToken()) {
+      void apiRequest("/api/auth/logout", { method: "POST" }).catch(() => {});
+    }
+    clearAccessToken();
+    store.clear();
     emit();
   },
 };
+
 export const subscribeAuth = (fn: () => void) => {
   listeners.add(fn);
   return () => {
     listeners.delete(fn);
   };
 };
-export function openDemoPreview() {
-  if (!sessionStorage.getItem(SESSION) && !authService.current())
-    authService.demo("customer");
+
+export async function restoreSession(): Promise<User | null> {
+  if (!getAccessToken()) return null;
+  try {
+    await store.hydrate();
+    store.connectRealtime();
+    emit();
+    return store.currentUser();
+  } catch {
+    clearAccessToken();
+    store.clear();
+    emit();
+    return null;
+  }
 }
+
 export function requireRole(...roles: Role[]): User {
   const user = authService.current();
-  if (!user || !roles.includes(user.role))
-    throw new Error("Your demo account does not have access to this action.");
+  if (!user || !roles.includes(user.role)) {
+    throw new Error("Your account does not have permission for this action.");
+  }
   return user;
 }

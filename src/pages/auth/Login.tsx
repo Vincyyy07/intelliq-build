@@ -1,10 +1,8 @@
 import { useState } from "react";
 import {
   ArrowRight,
-  ChevronDown,
   Eye,
   EyeOff,
-  FlaskConical,
   LockKeyhole,
   Mail,
   ShieldCheck,
@@ -15,23 +13,26 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { authService, DEMO_PASSWORD } from "@/services/authService";
+import { authService } from "@/services/authService";
 import { useApp } from "@/context/AppContext";
-import { Brand, Field, InlineError, Modal, Spinner } from "@/components/ui";
+import { Brand, Field, InlineError, Spinner } from "@/components/ui";
 import { errorText, titleCase } from "@/utils/format";
 import type { Role } from "@/types";
 
 const schema = z.object({
-  email: z.string().trim().email("Enter a valid demo email address."),
-  password: z.string().min(1, "Enter the demo password."),
+  name: z.string().trim().optional(),
+  email: z.string().trim().email("Enter a valid email address."),
+  password: z.string().min(1, "Enter your password."),
   remember: z.boolean(),
 });
+
 const roles: Role[] = ["customer", "staff", "admin"];
+
 export function LoginPage() {
   const navigate = useNavigate(),
     { notify } = useApp(),
+    [mode, setMode] = useState<"login" | "register">("login"),
     [show, setShow] = useState(false),
-    [google, setGoogle] = useState(false),
     [error, setError] = useState("");
   const {
     register,
@@ -40,34 +41,45 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "", password: "", remember: false },
+    defaultValues: { name: "", email: "", password: "", remember: false },
   });
-  const demo = (role: Role) => {
-    authService.demo(role, getValues("remember"));
-    setGoogle(false);
-    notify(`Opened the ${role} demo workspace.`);
-    navigate(`/${role}/dashboard`, { replace: true });
+
+  const quickLogin = async (role: Role) => {
+    setError("");
+    try {
+      await authService.quickLogin(role, getValues("remember"));
+      notify(`Signed in to the ${role} workspace.`);
+      navigate(`/${role}/dashboard`, { replace: true });
+    } catch (e) {
+      setError(errorText(e));
+    }
   };
+
   const submit = handleSubmit(async (data) => {
     setError("");
     try {
-      const user = await authService.login(
-        data.email,
-        data.password,
-        data.remember,
-      );
+      const user =
+        mode === "register"
+          ? await authService.register(
+              data.name?.trim() || data.email.split("@")[0],
+              data.email,
+              data.password,
+              data.remember,
+            )
+          : await authService.login(data.email, data.password, data.remember);
       navigate(`/${user.role}/dashboard`, { replace: true });
     } catch (e) {
       setError(errorText(e));
     }
   });
+
   return (
     <main className="login-page">
       <div className="login-brand">
         <Brand />
         <span>
-          <FlaskConical size={14} />
-          Demo workspace
+          <ShieldCheck size={14} />
+          Live workspace
         </span>
       </div>
       <div className="login-layout">
@@ -82,8 +94,8 @@ export function LoginPage() {
             Your place in line.
           </h1>
           <p>
-            A smoother checkout starts with IntelliQ. One workspace for
-            customers, counter staff, and administrators.
+            A smoother checkout starts with IntelliQ. One synchronized workspace
+            for customers, counter staff, and administrators.
           </p>
           <img
             src="/images/checkout-hero.webp"
@@ -91,7 +103,7 @@ export function LoginPage() {
           />
           <div className="login-local">
             <ShieldCheck size={17} />
-            Local demonstration. No real account needed.
+            AI wait predictions with real-time queue synchronization.
           </div>
         </section>
         <section className="login-form-area">
@@ -99,18 +111,37 @@ export function LoginPage() {
             <span />
             Welcome to IntelliQ
           </div>
-          <h2>Sign in to your workspace</h2>
+          <h2>
+            {mode === "register"
+              ? "Create your customer account"
+              : "Sign in to your workspace"}
+          </h2>
           <p className="muted">
-            Use a development account to explore the demo.
+            {mode === "register"
+              ? "Register to generate queue tokens, book slots, and track live ETAs."
+              : "Enter your credentials to access your IntelliQ portal."}
           </p>
           <form onSubmit={submit} noValidate>
+            {mode === "register" && (
+              <Field label="Full name" error={errors.name?.message}>
+                <div className="input-icon">
+                  <UserRound size={16} />
+                  <input
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Alex Morgan"
+                    {...register("name")}
+                  />
+                </div>
+              </Field>
+            )}
             <Field label="Email address" error={errors.email?.message}>
               <div className="input-icon">
                 <Mail size={16} />
                 <input
                   type="email"
                   autoComplete="username"
-                  placeholder="customer@intelliq.demo"
+                  placeholder="you@example.com"
                   {...register("email")}
                 />
               </div>
@@ -120,8 +151,10 @@ export function LoginPage() {
                 <LockKeyhole size={16} />
                 <input
                   type={show ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="Enter demo password"
+                  autoComplete={
+                    mode === "register" ? "new-password" : "current-password"
+                  }
+                  placeholder="Enter your password"
                   {...register("password")}
                 />
                 <button
@@ -143,38 +176,40 @@ export function LoginPage() {
                 <Spinner />
               ) : (
                 <>
-                  Sign in
+                  {mode === "register" ? "Create account" : "Sign in"}
                   <ArrowRight size={16} />
                 </>
               )}
             </button>
           </form>
-          <div className="or-divider">
-            <span />
-            or
-            <span />
-          </div>
           <button
+            type="button"
             className="btn secondary full"
-            onClick={() => setGoogle(true)}
+            style={{ marginTop: "0.75rem" }}
+            onClick={() => {
+              setError("");
+              setMode(mode === "login" ? "register" : "login");
+            }}
           >
-            <span className="google-g">G</span>Continue with Google{" "}
-            <small>Demo</small>
+            {mode === "login"
+              ? "New customer? Create an account"
+              : "Already have an account? Sign in"}
           </button>
           <div className="demo-access">
             <h3>
-              <FlaskConical size={16} />
-              Quick demo access
+              <ShieldCheck size={16} />
+              Quick role access
             </h3>
-            <p>Choose a role to enter its workspace.</p>
+            <p>Choose a role to sign in directly to its workspace.</p>
             <div className="role-shortcuts">
               {roles.map((role, i) => {
                 const Icon = [UserRound, Store, ShieldCheck][i];
                 return (
                   <button
+                    type="button"
                     className="btn secondary"
                     key={role}
-                    onClick={() => demo(role)}
+                    onClick={() => quickLogin(role)}
                   >
                     <Icon size={15} />
                     {titleCase(role)}
@@ -182,49 +217,9 @@ export function LoginPage() {
                 );
               })}
             </div>
-            <details>
-              <summary>
-                Development-only credentials
-                <ChevronDown size={14} />
-              </summary>
-              <div>
-                {roles.map((r) => (
-                  <p key={r}>
-                    <strong>{titleCase(r)}</strong>
-                    <code>{r}@intelliq.demo</code>
-                  </p>
-                ))}
-                <p>
-                  <strong>Password</strong>
-                  <code>{DEMO_PASSWORD}</code>
-                </p>
-                <small>
-                  Public demo credentials only. Do not enter a real password.
-                </small>
-              </div>
-            </details>
           </div>
         </section>
       </div>
-      {google && (
-        <Modal title="Google sign-in demo" onClose={() => setGoogle(false)}>
-          <div className="dialog-body">
-            <p>
-              Google OAuth is not configured. This simulated flow opens the
-              customer demo account without contacting Google or collecting
-              Google credentials.
-            </p>
-          </div>
-          <div className="dialog-actions">
-            <button className="btn secondary" onClick={() => setGoogle(false)}>
-              Go back
-            </button>
-            <button className="btn primary" onClick={() => demo("customer")}>
-              Continue in demo
-            </button>
-          </div>
-        </Modal>
-      )}
     </main>
   );
 }

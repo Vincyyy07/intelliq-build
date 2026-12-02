@@ -14,7 +14,6 @@ import { PageTitle, PanelHeading } from "@/components/ui";
 import { isActiveToken } from "@/types";
 import { HistoryTable, steps } from "./Dashboard";
 import { titleCase } from "@/utils/format";
-import { predictionConfig } from "@/services/predictionService";
 
 export function HistoryPage() {
   const { state, user } = useApp(),
@@ -98,25 +97,22 @@ export function GuidePage() {
           </div>
         </section>
         <section className="panel">
-          <PanelHeading icon={Activity} title="About the demo" />
+          <PanelHeading icon={Activity} title="About IntelliQ" />
           <div className="panel-body info-list">
             <div>
               <Activity />
               <span>
-                <strong>How waiting time is estimated</strong>Each checkout
-                takes {predictionConfig.setupSeconds} seconds of setup,{" "}
-                {predictionConfig.secondsPerItem} seconds per item, and{" "}
-                {predictionConfig.handoverSeconds} seconds for handover. We add
-                the remaining time of people ahead, subtracting elapsed billing
-                time. This is a demo formula, not ML inference.
+                <strong>AI waiting-time predictions</strong>IntelliQ uses trained
+                Gradient Boosting Regressor models to predict service duration and
+                queue wait times, updating dynamically as checkouts progress.
               </span>
             </div>
             <div>
               <Monitor />
               <span>
-                <strong>Live on this browser</strong>Use separate tabs to try
-                each role. Staff actions update all tabs on this browser and
-                origin. This local demo does not sync across devices.
+                <strong>Real-time multi-device sync</strong>Staff actions and
+                customer arrivals synchronize across devices in real time via
+                WebSockets and PostgreSQL.
               </span>
             </div>
             <div>

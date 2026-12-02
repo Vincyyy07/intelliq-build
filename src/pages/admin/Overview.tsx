@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock3,
   CreditCard,
-  FlaskConical,
   Hourglass,
   ListOrdered,
   Store,
@@ -61,8 +60,8 @@ export function AdminOverview() {
         description="A live picture of today's checkouts across every counter."
         action={
           <span className="demo-label">
-            <FlaskConical size={14} />
-            Local demo data
+            <Activity size={14} />
+            Live AI &amp; DB
           </span>
         }
       />
@@ -154,7 +153,7 @@ export function AnalyticsPage() {
       <PageTitle
         eyebrow="Admin workspace"
         title="Queue analytics"
-        description="Explore queue performance using your seeded and recorded demo visits."
+        description="Explore live queue performance and historical checkout analytics."
         action={
           <select
             aria-label="Analytics date range"
@@ -168,8 +167,8 @@ export function AnalyticsPage() {
         }
       />
       <div className="analytics-note">
-        <FlaskConical size={15} />
-        Demo analytics<span>{data.count} visits in this period</span>
+        <Activity size={15} />
+        Queue analytics<span>{data.count} visits in this period</span>
       </div>
       <AnalyticsCharts data={data} />
     </>

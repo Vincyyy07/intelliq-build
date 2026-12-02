@@ -7,14 +7,12 @@ import {
   BookOpen,
   ChevronDown,
   CircleHelp,
-  FlaskConical,
   History,
   LayoutDashboard,
   ListOrdered,
   LogOut,
   Menu,
   Monitor,
-  RotateCcw,
   ShieldCheck,
   Store,
   Users,
@@ -29,11 +27,10 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { useAction, useApp } from "@/context/AppContext";
+import { useApp } from "@/context/AppContext";
 import { authService } from "@/services/authService";
-import { resetDemo } from "@/services/store";
 import { notificationService } from "@/services/notificationService";
-import { Brand, Modal } from "@/components/ui";
+import { Brand, Modal, Spinner } from "@/components/ui";
 import { NotificationCenter } from "@/features/notifications/Notifications";
 import { initials, titleCase } from "@/utils/format";
 import type { Role } from "@/types";
@@ -58,10 +55,9 @@ const navs = {
   ],
 };
 export function PortalLayout({ role }: { role: Role }) {
-  const { user, state, confirm } = useApp(),
+  const { user, state, restoring } = useApp(),
     navigate = useNavigate(),
-    location = useLocation(),
-    { run } = useAction();
+    location = useLocation();
   const [account, setAccount] = useState(false),
     [bell, setBell] = useState(false),
     [mobile, setMobile] = useState(false),
@@ -90,25 +86,18 @@ export function PortalLayout({ role }: { role: Role }) {
       document.removeEventListener("keydown", key);
     };
   }, []);
+  if (restoring)
+    return (
+      <div className="loading-page">
+        <Brand />
+        <Spinner />
+      </div>
+    );
   if (!user) return <Navigate to="/login" replace />;
   if (user.role !== role) return <Navigate to="/unauthorized" replace />;
   const unread = notificationService
     .list(state, user.id)
     .filter((n) => !n.read).length;
-  const reset = async () => {
-    setAccount(false);
-    if (
-      await confirm({
-        title: "Reset demo data?",
-        body: "This replaces all local tokens, counters, staff assignments, and notifications with the original sample workspace. Other tabs in this browser will update too.",
-        label: "Reset demo data",
-        danger: true,
-      })
-    ) {
-      if (await run(resetDemo, "Demo workspace restored."))
-        navigate(`/${role}/dashboard`);
-    }
-  };
   return (
     <div className={`app-shell role-${role}`}>
       <a className="skip-link" href="#main-content">
@@ -173,12 +162,12 @@ export function PortalLayout({ role }: { role: Role }) {
                     <strong>{user.name}</strong>
                     <small>{user.email}</small>
                     <span>
-                      <FlaskConical size={12} /> Development account
+                      <ShieldCheck size={12} /> {titleCase(role)} account
                     </span>
                   </div>
                   <button onClick={() => navigate("/login")}>
                     <ArrowLeftRight size={16} />
-                    Switch demo role
+                    Switch account
                   </button>
                   <button
                     onClick={() => {
@@ -188,10 +177,6 @@ export function PortalLayout({ role }: { role: Role }) {
                   >
                     <CircleHelp size={16} />
                     About this workspace
-                  </button>
-                  <button onClick={reset}>
-                    <RotateCcw size={16} />
-                    Reset demo data
                   </button>
                   <button
                     className="menu-logout"
@@ -228,39 +213,38 @@ export function PortalLayout({ role }: { role: Role }) {
         </div>
         <button onClick={() => setInfo(true)}>
           <span className="demo-dot" />
-          Demo workspace
+          Live workspace
           <CircleHelp size={13} />
         </button>
       </footer>
       {bell && <NotificationCenter onClose={() => setBell(false)} />}
       {info && (
-        <Modal title="About this workspace" onClose={() => setInfo(false)}>
+        <Modal title="About IntelliQ" onClose={() => setInfo(false)}>
           <div className="dialog-body info-list">
             <p>
-              IntelliQ is an adaptive queue-management frontend prototype. All
-              accounts and initial visits are demonstration data.
+              IntelliQ is an adaptive AI-powered queue management platform with
+              real-time synchronization across customer, staff, and admin portals.
             </p>
             <div>
               <Monitor />
               <span>
-                <strong>Local browser demo</strong>Changes persist on this
-                device and synchronize between tabs on the same origin, not
+                <strong>Real-time PostgreSQL & WebSockets</strong>Queue states,
+                tokens, and notifications persist in PostgreSQL and sync live
                 across devices.
               </span>
             </div>
             <div>
               <Activity />
               <span>
-                <strong>Transparent estimates</strong>Waiting times use a
-                configurable service-time formula, not a trained ML model.
+                <strong>Gradient Boosting AI</strong>Service-time and waiting-time
+                estimates are powered by trained Gradient Boosting Regressor models.
               </span>
             </div>
             <div>
               <ShieldCheck />
               <span>
-                <strong>Development authentication</strong>Role guards
-                demonstrate the workflow. Production authentication and Google
-                OAuth require a backend.
+                <strong>Role-based security</strong>Authenticated via JWT with
+                server-enforced permissions for customers, staff, and admins.
               </span>
             </div>
           </div>

@@ -64,7 +64,7 @@ export function StaffPortal({ queueOnly = false }: { queueOnly?: boolean }) {
         <PageTitle eyebrow="Staff workspace" title="Staff overview" />
         <section className="panel">
           <EmptyState icon={Store} title="No counter assigned">
-            Ask your demo administrator to assign a counter from Staff
+            Ask your administrator to assign a counter from Staff
             management.
           </EmptyState>
         </section>

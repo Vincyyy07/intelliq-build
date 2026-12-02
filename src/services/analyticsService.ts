@@ -1,11 +1,13 @@
 import type { DemoState } from "@/types";
-import { orderedQueue } from "./predictionService";
 import { counterLabel, minute } from "@/utils/format";
+import { apiRequest } from "./apiClient";
+import { orderedQueue } from "./predictionService";
 
 const avg = (arr: number[]) =>
   arr.length
     ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10
     : null;
+
 function summarize(s: DemoState, now: number, days = 1) {
   const midnight = new Date(now);
   midnight.setHours(0, 0, 0, 0);
@@ -78,7 +80,64 @@ function summarize(s: DemoState, now: number, days = 1) {
     count: rows.length,
   };
 }
+
+export interface ForecastHour {
+  hour: number;
+  hour_label: string;
+  historical_avg_arrivals: number;
+  forecast_arrivals: number;
+  is_peak_predicted: boolean;
+  recommended_counters: number;
+}
+
+export interface ForecastSummary {
+  target_date: string;
+  day_of_week: number;
+  methodology: string;
+  peak_hours: string[];
+  hourly_series: ForecastHour[];
+}
+
+export interface BottleneckAlert {
+  id: string;
+  counter_id: string | null;
+  severity: string;
+  reason_code: string;
+  message: string;
+  recommendation: string;
+  is_resolved: boolean;
+  created_at: string;
+}
+
+export interface AllocationRecommendation {
+  action: string;
+  priority: string;
+  counter_id: string | null;
+  counter_name: string | null;
+  suggested_staff_id: string | null;
+  suggested_staff_name: string | null;
+  reason: string;
+  requires_admin_confirmation: boolean;
+}
+
 export interface AnalyticsService {
   summarize: typeof summarize;
+  fetchForecasts(): Promise<ForecastSummary>;
+  fetchBottlenecks(): Promise<BottleneckAlert[]>;
+  resolveBottleneck(id: string): Promise<BottleneckAlert>;
+  fetchAllocationRecommendations(): Promise<AllocationRecommendation[]>;
 }
-export const analyticsService: AnalyticsService = { summarize };
+
+export const analyticsService: AnalyticsService = {
+  summarize,
+  fetchForecasts: () => apiRequest<ForecastSummary>("/api/analytics/forecasts"),
+  fetchBottlenecks: () => apiRequest<BottleneckAlert[]>("/api/analytics/bottlenecks"),
+  resolveBottleneck: (id: string) =>
+    apiRequest<BottleneckAlert>(`/api/analytics/bottlenecks/${id}/resolve`, {
+      method: "POST",
+    }),
+  fetchAllocationRecommendations: () =>
+    apiRequest<AllocationRecommendation[]>(
+      "/api/analytics/allocation-recommendations",
+    ),
+};
