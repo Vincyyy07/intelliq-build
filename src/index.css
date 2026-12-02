@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "./styles/base.css";
+@import "./styles/dashboard.css";
+@import "./styles/portals.css";
+@import "./styles/responsive.css";
+@import "./styles/refinements.css";
+
+@theme {
+  --font-sans: "DM Sans", sans-serif;
+  --color-primary: #5143cc;
+  --color-workspace: #f7f8fb;
+}
