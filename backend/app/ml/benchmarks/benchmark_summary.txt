@@ -1,0 +1,43 @@
+IntelliQ ML Algorithm Benchmarking Summary
+============================================================
+Generated (UTC) : 2026-12-22T07:19:49.493615+00:00
+Environment     : Python 3.13.5 | scikit-learn 1.10.0 | pandas 3.1.2 | numpy 2.5.5
+Dataset         : intelliq_queue_records.xlsx (2000 rows)
+Train Split     : 2026-09-01 to 2026-09-24 (1604 rows)
+Test Split      : 2026-09-25 to 2026-09-30 (396 rows)
+Split Strategy  : Chronological 80/20 date-based split (no random shuffle, zero overlap)
+Leakage Guard   : ColumnTransformer (SimpleImputer + OneHotEncoder) fitted inside each Pipeline on train only
+Random Seed     : 42 (LinearRegression is deterministic)
+
+Target: service_time_min
+Features: items_count, hour, day_of_week, is_peak_hour, is_weekend, service_type
+----------------------------------------------------------------------------------
+Algorithm                     MAE (min)  RMSE (min)        R²   Fit (ms)  Pred (ms)
+----------------------------------------------------------------------------------
+Linear Regression                0.3877      0.4869    0.9082      23.14       3.60
+Random Forest Regressor          0.4607      0.5778    0.8707     384.79      24.99
+Gradient Boosting Regressor      0.4013      0.5001    0.9032     152.62       4.01
+----------------------------------------------------------------------------------
+Best algorithm (service_time_min): Linear Regression (MAE=0.3877, RMSE=0.4869, R²=0.9082)
+GBR vs deployed .joblib exact match  : True ({'mae_min': 0.4013, 'rmse_min': 0.5001, 'r2': 0.9032})
+GBR vs evaluation_report.json match  : True (deltas={'mae_min': 0.0, 'rmse_min': 0.0, 'r2': 0.0})
+
+Target: waiting_time_min
+Features: queue_length, items_count, avg_service_time_min, counters_open, staff_available, hour, is_peak_hour, day_of_week, is_weekend, service_type
+----------------------------------------------------------------------------------
+Algorithm                     MAE (min)  RMSE (min)        R²   Fit (ms)  Pred (ms)
+----------------------------------------------------------------------------------
+Linear Regression                1.8295      3.6153    0.5818       7.61       3.05
+Random Forest Regressor          1.2493      2.4332    0.8106     595.38      26.13
+Gradient Boosting Regressor      1.2100      2.1715    0.8491     234.42       3.91
+----------------------------------------------------------------------------------
+Best algorithm (waiting_time_min): Gradient Boosting Regressor (MAE=1.2100, RMSE=2.1715, R²=0.8491)
+GBR vs deployed .joblib exact match  : True ({'mae_min': 1.21, 'rmse_min': 2.1715, 'r2': 0.8491})
+GBR vs evaluation_report.json match  : True (deltas={'mae_min': 0.0, 'rmse_min': 0.0, 'r2': 0.0})
+
+Model Parameters Recorded:
+  - Linear Regression: {"copy_X": true, "fit_intercept": true, "n_jobs": null, "positive": false, "tol": 1e-06}
+  - Random Forest Regressor: {"bootstrap": true, "categorical_features": null, "ccp_alpha": 0.0, "criterion": "squared_error", "max_depth": null, "max_features": 1.0, "max_leaf_nodes": null, "max_samples": null, "min_impurity_decrease": 0.0, "min_samples_leaf": 1, "min_samples_split": 2, "min_weight_fraction_leaf": 0.0, "monotonic_cst": null, "n_estimators": 150, "n_jobs": 1, "oob_score": false, "random_state": 42, "verbose": 0, "warm_start": false}
+  - Gradient Boosting Regressor: {"alpha": 0.9, "ccp_alpha": 0.0, "criterion": "deprecated", "init": null, "learning_rate": 0.05, "loss": "squared_error", "max_depth": 3, "max_features": null, "max_leaf_nodes": null, "min_impurity_decrease": 0.0, "min_samples_leaf": 1, "min_samples_split": 2, "min_weight_fraction_leaf": 0.0, "n_estimators": 150, "n_iter_no_change": null, "random_state": 42, "subsample": 1.0, "tol": 0.0001, "validation_fraction": 0.1, "verbose": 0, "warm_start": false}
+
+Production Note: GradientBoostingRegressor remains the deployed production model; no production artifacts were modified.

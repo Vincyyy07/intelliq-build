@@ -1,0 +1,952 @@
+@media (min-width: 1600px) {
+  .main-content {
+    padding-top: 42px;
+  }
+  .checkout-hero {
+    min-height: 236px;
+  }
+  .hero-copy {
+    padding-left: 38px;
+  }
+  .dashboard-columns {
+    margin-top: 25px;
+    gap: 24px;
+  }
+  .ticket-paper {
+    min-height: 128px;
+  }
+  .notice-row.compact {
+    padding-block: 18px;
+  }
+  .hero-copy h2 {
+    font-size: 38px;
+  }
+}
+@media (max-width: 1200px) {
+  .header-inner,
+  .main-content,
+  .app-footer {
+    width: calc(100% - 72px);
+  }
+  .role-admin .main-nav {
+    gap: 1px;
+  }
+  .role-admin .nav-item {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .role-admin .header-divider {
+    margin: 0 14px;
+  }
+  .role-admin .profile-name {
+    display: none;
+  }
+  .ticket-stub {
+    min-width: 143px;
+    padding: 12px 17px;
+  }
+  .ticket-metrics {
+    gap: 11px;
+    padding: 10px 15px;
+  }
+  .ticket-metrics strong {
+    font-size: 21px;
+  }
+  .ticket-metrics small {
+    font-size: 9.5px;
+  }
+  .notice-panel .panel-heading {
+    padding-inline: 18px;
+  }
+  .notice-panel .notification-list {
+    margin-inline: 18px;
+  }
+  .dashboard-columns {
+    grid-template-columns: minmax(0, 1.88fr) minmax(0, 1fr);
+    gap: 17px;
+  }
+  .header-right {
+    gap: 13px;
+  }
+  .main-content {
+    padding-top: 28px;
+  }
+}
+@media (max-width: 1000px) {
+  .header-inner,
+  .main-content,
+  .app-footer {
+    width: calc(100% - 48px);
+  }
+  .header-divider {
+    margin: 0 18px;
+  }
+  .nav-item {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .dashboard-columns {
+    grid-template-columns: minmax(0, 1.66fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .ticket-paper {
+    margin-inline: 16px;
+  }
+  .ticket-stub {
+    min-width: 120px;
+    padding: 12px 14px;
+  }
+  .ticket-stub > strong {
+    font-size: 25px;
+  }
+  .ticket-metrics {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .ticket-metrics > div > span {
+    font-size: 9.5px;
+    gap: 4px;
+  }
+  .ticket-metrics > div > span svg {
+    display: none;
+  }
+  .ticket-metrics small {
+    font-size: 9px;
+  }
+  .panel-heading {
+    padding-inline: 18px;
+  }
+  .ticket-bottom {
+    padding-inline: 17px;
+  }
+  .notice-copy > span {
+    font-size: 11px;
+  }
+  .hero-copy h2 {
+    font-size: 32px;
+  }
+  .role-admin .main-nav .nav-item > svg {
+    display: none;
+  }
+  .scan-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .login-page {
+    width: calc(100% - 48px);
+  }
+  .login-intro {
+    padding: 32px 26px;
+  }
+  .login-form-area {
+    padding: 30px 23px;
+  }
+  .profile-name {
+    min-width: 76px;
+  }
+  .compact-history td,
+  .compact-history th {
+    padding-inline: 9px;
+  }
+  .compact-history th:first-child,
+  .compact-history td:first-child {
+    padding-left: 18px;
+  }
+}
+@media (max-width: 800px) {
+  .app-header {
+    height: 66px;
+  }
+  .header-inner,
+  .main-content,
+  .app-footer {
+    width: calc(100% - 36px);
+  }
+  .header-divider {
+    margin: 0 13px;
+  }
+  .header-right {
+    gap: 9px;
+  }
+  .profile-name {
+    display: none;
+  }
+  .brand {
+    font-size: 28px;
+  }
+  .brand svg {
+    width: 32px;
+    height: 34px;
+  }
+  .main-nav {
+    gap: 2px;
+  }
+  .nav-item {
+    gap: 6px;
+  }
+  .page-title h1 {
+    font-size: 30px;
+  }
+  .date-label {
+    font-size: 10.5px;
+  }
+  .dashboard-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.68fr);
+  }
+  .ticket-paper {
+    flex-wrap: wrap;
+  }
+  .ticket-stub {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    border-right: 0;
+    border-bottom: 1px dashed #d8d1e9;
+    width: 100%;
+    padding: 11px 14px;
+  }
+  .ticket-stub .micro-label {
+    display: none;
+  }
+  .ticket-stub > strong {
+    font-size: 24px;
+    margin: 0;
+  }
+  .ticket-stub .status {
+    margin-left: auto;
+  }
+  .ticket-stub:before,
+  .ticket-stub:after {
+    display: none;
+  }
+  .ticket-metrics {
+    padding: 11px 13px;
+  }
+  .ticket-metrics > div > span {
+    font-size: 10px;
+  }
+  .ticket-metrics strong {
+    font-size: 20px;
+  }
+  .ticket-bottom {
+    padding-block: 12px;
+  }
+  .ticket-bottom > span {
+    font-size: 10px;
+  }
+  .ticket-bottom .text-link {
+    font-size: 10.5px;
+  }
+  .hero-copy {
+    max-width: 66%;
+    padding: 25px;
+  }
+  .hero-art {
+    right: -7%;
+  }
+  .hero-copy h2 {
+    font-size: 29px;
+  }
+  .hero-copy p {
+    font-size: 12.5px;
+    max-width: 350px;
+  }
+  .panel-heading h2 {
+    font-size: 14.5px;
+  }
+  .panel-heading {
+    min-height: 53px;
+    gap: 8px;
+  }
+  .heading-name {
+    gap: 7px;
+  }
+  .data-table td {
+    font-size: 11.5px;
+  }
+  .notice-panel .heading-name {
+    gap: 6px;
+  }
+  .notice-panel .count-badge {
+    display: none;
+  }
+  .notice-panel .text-link {
+    font-size: 10px;
+  }
+  .notice-row.compact .notice-copy > span {
+    font-size: 10.8px;
+  }
+  .notice-panel .notice-row.compact {
+    padding-block: 13px;
+  }
+  .notice-panel .notice-row.compact:first-child {
+    padding-top: 0;
+  }
+  .notice-row.compact .notice-icon {
+    width: 27px;
+    height: 27px;
+  }
+  .steps-list {
+    padding-inline: 16px;
+    gap: 14px;
+  }
+  .step-list p {
+    font-size: 11px;
+  }
+  .scan-layout,
+  .two-column,
+  .detail-layout {
+    gap: 16px;
+  }
+  .metrics-grid > .metric {
+    padding: 0 13px;
+  }
+  .metric-label {
+    font-size: 10.5px;
+  }
+  .metrics-grid > .metric > strong {
+    font-size: 20px;
+  }
+  .role-admin .header-divider {
+    margin: 0 12px;
+  }
+  .role-admin .nav-item {
+    font-size: 11.5px;
+    padding: 0 7px;
+  }
+  .role-admin .account-divider {
+    display: none;
+  }
+  .role-admin .avatar {
+    width: 31px;
+    height: 31px;
+  }
+  .login-layout {
+    grid-template-columns: 0.85fr 1fr;
+  }
+  .login-intro > p {
+    font-size: 12.5px;
+  }
+  .login-intro > img {
+    right: -20%;
+    height: 41%;
+  }
+}
+@media (max-width: 680px) {
+  .app-header {
+    height: 63px;
+  }
+  .header-inner,
+  .main-content,
+  .app-footer {
+    width: calc(100% - 32px);
+  }
+  .header-divider,
+  .account-divider,
+  .profile-button > svg {
+    display: none;
+  }
+  .header-right {
+    gap: 10px;
+  }
+  .avatar {
+    height: 32px;
+    width: 32px;
+    font-size: 11px;
+  }
+  .mobile-toggle {
+    display: inline-flex;
+  }
+  .main-nav {
+    display: none;
+  }
+  .main-nav.mobile-open {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    position: absolute;
+    background: #fff;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    padding: 12px 16px;
+    border-block: 1px solid var(--line);
+    box-shadow: 0 5px 10px #26203d08;
+    z-index: 10;
+  }
+  .main-nav.mobile-open .nav-item {
+    justify-content: flex-start;
+    min-height: 39px;
+    font-size: 13px;
+    padding: 0 14px;
+  }
+  .role-admin .main-nav .nav-item > svg {
+    display: block;
+  }
+  .main-content {
+    padding: 22px 0 26px;
+  }
+  .page-title {
+    flex-wrap: wrap;
+    gap: 11px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .page-title h1 {
+    font-size: 29px;
+    letter-spacing: -1.2px;
+  }
+  .eyebrow {
+    font-size: 8.3px;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
+  }
+  .page-title p {
+    font-size: 12.6px;
+    line-height: 1.55;
+    margin-top: 4px;
+  }
+  .page-title-action {
+    padding: 0;
+  }
+  .page-title-action:has(.date-label) {
+    display: none;
+  }
+  .page-title-action .btn {
+    min-height: 34px;
+    padding: 7px 13px;
+  }
+  .checkout-hero {
+    min-height: 215px;
+    border-radius: 10px;
+  }
+  .hero-copy {
+    max-width: 76%;
+    padding: 22px 19px;
+  }
+  .hero-eyebrow {
+    font-size: 8px;
+    gap: 6px;
+    letter-spacing: 1.2px;
+  }
+  .hero-eyebrow svg {
+    width: 13px;
+  }
+  .hero-copy h2 {
+    font-size: 28px;
+    line-height: 1.14;
+    letter-spacing: -1px;
+    max-width: 250px;
+    margin-top: 9px;
+  }
+  .hero-copy p {
+    font-size: 11.5px;
+    max-width: 230px;
+    line-height: 1.6;
+    margin-top: 7px;
+  }
+  .hero-art {
+    height: 85%;
+    top: 13%;
+    right: -17%;
+    opacity: 0.96;
+    mask-image: linear-gradient(to right, transparent 10%, black 36%);
+  }
+  .scan-cta {
+    font-size: 11px;
+    min-height: 35px;
+    padding: 8px 11px;
+    margin-top: 16px;
+    gap: 7px;
+  }
+  .scan-cta svg:last-child {
+    margin-left: 0;
+    width: 13px;
+  }
+  .scan-cta svg:first-child {
+    width: 16px;
+  }
+  .dashboard-columns {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .dashboard-stack {
+    gap: 16px;
+  }
+  .dashboard-columns > .dashboard-stack {
+    display: contents;
+  }
+  .active-panel,
+  .dashboard-columns > .dashboard-stack:first-child > .panel:first-child {
+    order: 1;
+  }
+  .notice-panel {
+    order: 2;
+  }
+  .history-panel {
+    order: 3;
+  }
+  .how-panel {
+    order: 4;
+  }
+  .panel {
+    border-radius: 10px;
+  }
+  .panel-heading {
+    padding: 14px 17px;
+    min-height: 51px;
+  }
+  .panel-heading h2 {
+    font-size: 15px;
+  }
+  .panel-heading .heading-name > svg {
+    width: 17px;
+  }
+  .ticket-paper {
+    flex-wrap: nowrap;
+    margin: 0 14px;
+    min-height: 91px;
+  }
+  .ticket-stub {
+    flex-direction: column;
+    width: auto;
+    min-width: 106px;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 10px 12px;
+    border-right: 1px dashed #d7d0e8;
+    border-bottom: 0;
+  }
+  .ticket-stub .micro-label {
+    display: block;
+    font-size: 7px;
+  }
+  .ticket-stub > strong {
+    font-size: 22px;
+    margin: 2px 0 4px;
+  }
+  .ticket-stub .status {
+    margin: 0;
+    font-size: 8.5px;
+  }
+  .ticket-stub:after,
+  .ticket-stub:before {
+    display: block;
+  }
+  .ticket-metrics {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .ticket-metrics > div > span {
+    font-size: 8.8px;
+  }
+  .ticket-metrics strong {
+    font-size: 19px;
+  }
+  .ticket-metrics strong em {
+    font-size: 13px;
+  }
+  .ticket-metrics small {
+    font-size: 8px;
+    line-height: 1.4;
+  }
+  .ticket-metrics small:first-letter {
+    text-transform: uppercase;
+  }
+  .ticket-bottom {
+    padding: 12px 15px;
+  }
+  .notice-panel .count-badge {
+    display: inline-flex;
+  }
+  .notice-panel .notification-list {
+    margin-inline: 17px;
+  }
+  .notice-panel .notice-row.compact {
+    padding-block: 11px;
+  }
+  .notice-panel .notice-row.compact:first-child {
+    padding-top: 0;
+  }
+  .notice-row.compact .notice-copy strong {
+    font-size: 12px;
+  }
+  .notice-row.compact .notice-copy > span {
+    font-size: 11.3px;
+  }
+  .notice-panel .text-link {
+    font-size: 11px;
+  }
+  .notice-row.compact .notice-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .notice-copy {
+    flex: 1;
+  }
+  .steps-list {
+    padding: 0 17px 17px;
+  }
+  .compact-history td,
+  .compact-history th {
+    padding: 11px 6px;
+  }
+  .compact-history td {
+    font-size: 10.8px;
+  }
+  .compact-history th {
+    font-size: 8px;
+  }
+  .compact-history .status {
+    font-size: 8.6px;
+  }
+  .compact-history td:first-child,
+  .compact-history th:first-child {
+    padding-left: 15px;
+  }
+  .compact-history td:last-child,
+  .compact-history th:last-child {
+    padding-right: 7px;
+  }
+  .app-footer {
+    font-size: 9.2px;
+    padding: 15px 0 20px;
+  }
+  .app-footer .brand-small {
+    font-size: 16px;
+  }
+  .app-footer .brand-small svg {
+    width: 17px;
+    height: 19px;
+  }
+  .app-footer > div,
+  .app-footer > button {
+    gap: 5px;
+  }
+  .footer-separator {
+    margin: 0 2px;
+  }
+  .two-column,
+  .quick-grid,
+  .detail-layout,
+  .scan-layout,
+  .charts-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .scanner-panel {
+    order: 0;
+  }
+  .camera-surface {
+    min-height: 280px;
+  }
+  .scanner-tabs {
+    padding: 10px 14px;
+  }
+  .scanner-footnote {
+    font-size: 10.7px;
+  }
+  .panel-body {
+    padding: 0 17px 18px;
+  }
+  .scan-layout .field {
+    margin-block: 12px;
+  }
+  .form-stack {
+    gap: 16px;
+  }
+  .field input,
+  .field select {
+    font-size: 16px;
+  }
+  .field > label {
+    font-size: 12px;
+  }
+  .filter-bar {
+    padding: 0 15px 15px;
+    flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1;
+  }
+  .search-box input {
+    width: 100%;
+    max-width: 100%;
+  }
+  .filter-bar select {
+    max-width: 100%;
+  }
+  .back-link {
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+  .existing-notice {
+    padding: 13px;
+    font-size: 11.5px;
+  }
+  .existing-notice strong {
+    font-size: 13px;
+  }
+  .existing-notice .inline-actions {
+    gap: 10px;
+  }
+  .existing-notice .text-link,
+  .existing-notice .text-danger {
+    font-size: 11px;
+  }
+  .detail-token-top {
+    padding: 18px;
+  }
+  .detail-token-top h2 {
+    font-size: 34px;
+  }
+  .detail-metrics {
+    padding: 16px;
+  }
+  .detail-metrics .metric > strong {
+    font-size: 21px;
+  }
+  .detail-metrics .metric-label {
+    font-size: 9.5px;
+    gap: 4px;
+  }
+  .detail-metrics .metric-label svg {
+    width: 12px;
+  }
+  .facts-grid {
+    padding: 18px;
+    gap: 18px 10px;
+  }
+  .facts-grid strong {
+    font-size: 12px;
+  }
+  .detail-footer {
+    padding: 12px 17px;
+  }
+  .detail-footer small,
+  .detail-footer button {
+    font-size: 10.5px;
+  }
+  .timeline {
+    gap: 18px;
+    padding-left: 17px;
+  }
+  .timeline li:not(:last-child):before {
+    bottom: -14px;
+  }
+  .notification-controls {
+    padding: 14px 15px;
+  }
+  .notification-controls .text-link {
+    font-size: 10.5px;
+  }
+  .drawer {
+    width: min(100%, 420px);
+    border-radius: 0;
+  }
+  .toast-stack {
+    right: 12px;
+    bottom: 14px;
+  }
+  .toast > span {
+    font-size: 11.5px;
+  }
+  .dialog-actions {
+    padding: 13px 16px;
+  }
+  .dialog-heading,
+  .dialog-body {
+    padding: 16px;
+  }
+  .dialog-heading h2 {
+    font-size: 16px;
+  }
+  .login-page {
+    width: 100%;
+    padding: 0 16px 25px;
+  }
+  .login-brand {
+    padding: 23px 2px;
+  }
+  .login-intro {
+    display: none;
+  }
+  .login-layout {
+    display: block;
+    min-height: 0;
+  }
+  .login-form-area {
+    padding: 24px 20px;
+  }
+  .login-form-area > h2 {
+    font-size: 24px;
+  }
+  .role-shortcuts .btn {
+    font-size: 11px;
+  }
+  .staff-counter-banner {
+    padding: 16px;
+    gap: 11px;
+  }
+  .staff-counter-banner h2 {
+    font-size: 19px;
+  }
+  .counter-banner-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .staff-counter-banner .micro-label {
+    font-size: 7.8px;
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 21px;
+    padding: 17px 0;
+  }
+  .metrics-grid > .metric:nth-child(odd) {
+    border-left: 0;
+  }
+  .dispatch-panel {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px;
+  }
+  .dispatch-panel .btn {
+    min-height: 35px;
+    font-size: 11.5px;
+  }
+  .queue-table td,
+  .queue-table th {
+    padding: 12px 10px;
+  }
+  .queue-table td:first-child,
+  .queue-table th:first-child {
+    padding-left: 15px;
+  }
+  .admin-overview {
+    grid-template-columns: 1fr;
+  }
+  .chart-wide {
+    grid-column: auto;
+  }
+  .analytics-note {
+    font-size: 10.5px;
+  }
+  .data-table td .small-btn {
+    font-size: 10px;
+  }
+  .monitor-caption {
+    padding-inline: 17px;
+    font-size: 10.5px;
+  }
+  .guide-steps {
+    padding: 4px 0 22px;
+  }
+  .error-page h1 {
+    font-size: 24px;
+  }
+  .error-page p {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 400px) {
+  .hero-copy {
+    max-width: 78%;
+  }
+  .hero-copy h2 {
+    font-size: 25px;
+    max-width: 210px;
+  }
+  .hero-copy p {
+    max-width: 190px;
+  }
+  .hero-art {
+    height: 75%;
+    top: 21%;
+    right: -23%;
+  }
+  .ticket-stub {
+    min-width: 94px;
+    padding-inline: 10px;
+  }
+  .ticket-stub > strong {
+    font-size: 20px;
+  }
+  .ticket-metrics {
+    gap: 5px;
+    padding-inline: 9px;
+  }
+  .ticket-metrics small {
+    font-size: 7.5px;
+  }
+  .ticket-metrics > div > span {
+    font-size: 8px;
+  }
+  .ticket-metrics strong {
+    font-size: 17px;
+  }
+  .ticket-paper {
+    margin-inline: 12px;
+  }
+  .app-footer > div {
+    font-size: 0;
+  }
+  .app-footer .footer-separator {
+    display: none;
+  }
+  .ticket-bottom > span {
+    font-size: 9.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.qr-print-sheet {
+  display: none;
+}
+@media print {
+  body:has(.qr-print-sheet) {
+    background: white;
+    margin: 0;
+    overflow: visible !important;
+  }
+  body:has(.qr-print-sheet) > :not(.qr-print-sheet) {
+    display: none !important;
+  }
+  .qr-dialog::backdrop {
+    display: none !important;
+    background: transparent;
+  }
+  .qr-print-sheet {
+    display: block !important;
+    background: white;
+    color: #222438;
+  }
+  .qr-print-sheet .print-qr {
+    padding: 25mm 10mm;
+  }
+  .qr-print-sheet .brand {
+    font-size: 28px;
+  }
+  .qr-print-sheet .micro-label {
+    font-size: 12px;
+  }
+  .qr-print-sheet .qr-paper svg {
+    width: 65mm;
+    height: 65mm;
+  }
+  .qr-print-sheet h3 {
+    font-size: 23px;
+  }
+}

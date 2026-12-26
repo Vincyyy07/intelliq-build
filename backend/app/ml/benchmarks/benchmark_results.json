@@ -1,0 +1,281 @@
+{
+  "generated_at_utc": "2026-12-22T07:19:49.493615+00:00",
+  "environment": {
+    "python": "3.13.5",
+    "scikit_learn": "1.10.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "dataset": {
+    "file": "intelliq_queue_records.xlsx",
+    "total_rows": 2000,
+    "train_rows": 1604,
+    "test_rows": 396,
+    "train_period": "2026-09-01 to 2026-09-24",
+    "test_period": "2026-09-25 to 2026-09-30",
+    "split_strategy": "Chronological 80/20 date-based split (zero date overlap)",
+    "leakage_prevention": "Fresh ColumnTransformer preprocessor fitted inside each Pipeline on train_df only"
+  },
+  "feature_sets": {
+    "service_time_min": [
+      "items_count",
+      "hour",
+      "day_of_week",
+      "is_peak_hour",
+      "is_weekend",
+      "service_type"
+    ],
+    "waiting_time_min": [
+      "queue_length",
+      "items_count",
+      "avg_service_time_min",
+      "counters_open",
+      "staff_available",
+      "hour",
+      "is_peak_hour",
+      "day_of_week",
+      "is_weekend",
+      "service_type"
+    ]
+  },
+  "random_seed": 42,
+  "deployed_model_policy": "GradientBoostingRegressor remains deployed in production; benchmark outputs are experimental only.",
+  "results": [
+    {
+      "target": "service_time_min",
+      "algorithm": "Linear Regression",
+      "estimator_class": "LinearRegression",
+      "mae_min": 0.3877,
+      "rmse_min": 0.4869,
+      "r2": 0.9082,
+      "fit_time_ms": 23.14,
+      "predict_time_ms": 3.6,
+      "random_seed": null,
+      "parameters": {
+        "copy_X": true,
+        "fit_intercept": true,
+        "n_jobs": null,
+        "positive": false,
+        "tol": 1e-06
+      }
+    },
+    {
+      "target": "service_time_min",
+      "algorithm": "Random Forest Regressor",
+      "estimator_class": "RandomForestRegressor",
+      "mae_min": 0.4607,
+      "rmse_min": 0.5778,
+      "r2": 0.8707,
+      "fit_time_ms": 384.79,
+      "predict_time_ms": 24.99,
+      "random_seed": 42,
+      "parameters": {
+        "bootstrap": true,
+        "categorical_features": null,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 150,
+        "n_jobs": 1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "target": "service_time_min",
+      "algorithm": "Gradient Boosting Regressor",
+      "estimator_class": "GradientBoostingRegressor",
+      "mae_min": 0.4013,
+      "rmse_min": 0.5001,
+      "r2": 0.9032,
+      "fit_time_ms": 152.62,
+      "predict_time_ms": 4.01,
+      "random_seed": 42,
+      "parameters": {
+        "alpha": 0.9,
+        "ccp_alpha": 0.0,
+        "criterion": "deprecated",
+        "init": null,
+        "learning_rate": 0.05,
+        "loss": "squared_error",
+        "max_depth": 3,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "n_estimators": 150,
+        "n_iter_no_change": null,
+        "random_state": 42,
+        "subsample": 1.0,
+        "tol": 0.0001,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "target": "waiting_time_min",
+      "algorithm": "Linear Regression",
+      "estimator_class": "LinearRegression",
+      "mae_min": 1.8295,
+      "rmse_min": 3.6153,
+      "r2": 0.5818,
+      "fit_time_ms": 7.61,
+      "predict_time_ms": 3.05,
+      "random_seed": null,
+      "parameters": {
+        "copy_X": true,
+        "fit_intercept": true,
+        "n_jobs": null,
+        "positive": false,
+        "tol": 1e-06
+      }
+    },
+    {
+      "target": "waiting_time_min",
+      "algorithm": "Random Forest Regressor",
+      "estimator_class": "RandomForestRegressor",
+      "mae_min": 1.2493,
+      "rmse_min": 2.4332,
+      "r2": 0.8106,
+      "fit_time_ms": 595.38,
+      "predict_time_ms": 26.13,
+      "random_seed": 42,
+      "parameters": {
+        "bootstrap": true,
+        "categorical_features": null,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": null,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 150,
+        "n_jobs": 1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    {
+      "target": "waiting_time_min",
+      "algorithm": "Gradient Boosting Regressor",
+      "estimator_class": "GradientBoostingRegressor",
+      "mae_min": 1.21,
+      "rmse_min": 2.1715,
+      "r2": 0.8491,
+      "fit_time_ms": 234.42,
+      "predict_time_ms": 3.91,
+      "random_seed": 42,
+      "parameters": {
+        "alpha": 0.9,
+        "ccp_alpha": 0.0,
+        "criterion": "deprecated",
+        "init": null,
+        "learning_rate": 0.05,
+        "loss": "squared_error",
+        "max_depth": 3,
+        "max_features": null,
+        "max_leaf_nodes": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "n_estimators": 150,
+        "n_iter_no_change": null,
+        "random_state": 42,
+        "subsample": 1.0,
+        "tol": 0.0001,
+        "validation_fraction": 0.1,
+        "verbose": 0,
+        "warm_start": false
+      }
+    }
+  ],
+  "reproduction_checks": {
+    "service_time_min": {
+      "benchmark_metrics": {
+        "mae_min": 0.4013,
+        "rmse_min": 0.5001,
+        "r2": 0.9032
+      },
+      "deployed_artifact_metrics": {
+        "mae_min": 0.4013,
+        "rmse_min": 0.5001,
+        "r2": 0.9032
+      },
+      "evaluation_report_metrics": {
+        "mae_min": 0.4013,
+        "rmse_min": 0.5001,
+        "r2": 0.9032
+      },
+      "matches_deployed_artifact": true,
+      "matches_evaluation_report": true,
+      "deltas_vs_evaluation_report": {
+        "mae_min": 0.0,
+        "rmse_min": 0.0,
+        "r2": 0.0
+      }
+    },
+    "waiting_time_min": {
+      "benchmark_metrics": {
+        "mae_min": 1.21,
+        "rmse_min": 2.1715,
+        "r2": 0.8491
+      },
+      "deployed_artifact_metrics": {
+        "mae_min": 1.21,
+        "rmse_min": 2.1715,
+        "r2": 0.8491
+      },
+      "evaluation_report_metrics": {
+        "mae_min": 1.21,
+        "rmse_min": 2.1715,
+        "r2": 0.8491
+      },
+      "matches_deployed_artifact": true,
+      "matches_evaluation_report": true,
+      "deltas_vs_evaluation_report": {
+        "mae_min": 0.0,
+        "rmse_min": 0.0,
+        "r2": 0.0
+      }
+    }
+  },
+  "best_by_target": {
+    "service_time_min": {
+      "algorithm": "Linear Regression",
+      "estimator_class": "LinearRegression",
+      "mae_min": 0.3877,
+      "rmse_min": 0.4869,
+      "r2": 0.9082,
+      "selection_criterion": "Lowest RMSE (tie-broken by lowest MAE, highest R\u00b2)"
+    },
+    "waiting_time_min": {
+      "algorithm": "Gradient Boosting Regressor",
+      "estimator_class": "GradientBoostingRegressor",
+      "mae_min": 1.21,
+      "rmse_min": 2.1715,
+      "r2": 0.8491,
+      "selection_criterion": "Lowest RMSE (tie-broken by lowest MAE, highest R\u00b2)"
+    }
+  }
+}
