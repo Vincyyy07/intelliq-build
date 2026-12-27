@@ -51,14 +51,29 @@ def test_analytics_forecasts_and_bottleneck_detection(client, admin_user):
     assert ov_data["active"] == 1
     assert len(ov_data["hours"]) == 24
 
-    # Forecasts separate historical vs forecast values
+    # Forecasts separate historical vs forecast values and blend live arrivals
     fc = client.get("/api/analytics/forecasts", headers=_auth_header(admin_tok))
     assert fc.status_code == 200
     fc_data = fc.json()
     assert len(fc_data["hourly_series"]) == 24
     assert len(fc_data["peak_hours"]) > 0
-    assert "historical_avg_arrivals" in fc_data["hourly_series"][0]
-    assert "forecast_arrivals" in fc_data["hourly_series"][0]
+    assert fc_data["day_name"]
+    assert fc_data["live_tokens_used"] == 4
+    first_hour = fc_data["hourly_series"][0]
+    assert "historical_avg_arrivals" in first_hour
+    assert "weekday_avg_arrivals" in first_hour
+    assert "live_arrivals" in first_hour
+    assert "scheduled_appointments" in first_hour
+    assert "forecast_arrivals" in first_hour
+    assert sum(h["live_arrivals"] for h in fc_data["hourly_series"]) == 4
+
+    # Target-date query parameter works for weekday-specific forecasting
+    fc_sat = client.get(
+        "/api/analytics/peak-hours?target_date=2026-12-26",
+        headers=_auth_header(admin_tok),
+    )
+    assert fc_sat.status_code == 200
+    assert fc_sat.json()["day_name"] == "Saturday"
 
     # Bottlenecks detected and resolvable
     bn = client.get("/api/analytics/bottlenecks", headers=_auth_header(admin_tok))

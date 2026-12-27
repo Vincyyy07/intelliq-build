@@ -85,6 +85,9 @@ export interface ForecastHour {
   hour: number;
   hour_label: string;
   historical_avg_arrivals: number;
+  weekday_avg_arrivals?: number;
+  live_arrivals?: number;
+  scheduled_appointments?: number;
   forecast_arrivals: number;
   is_peak_predicted: boolean;
   recommended_counters: number;
@@ -93,7 +96,9 @@ export interface ForecastHour {
 export interface ForecastSummary {
   target_date: string;
   day_of_week: number;
+  day_name?: string;
   methodology: string;
+  live_tokens_used?: number;
   peak_hours: string[];
   hourly_series: ForecastHour[];
 }
@@ -122,7 +127,7 @@ export interface AllocationRecommendation {
 
 export interface AnalyticsService {
   summarize: typeof summarize;
-  fetchForecasts(): Promise<ForecastSummary>;
+  fetchForecasts(targetDate?: string): Promise<ForecastSummary>;
   fetchBottlenecks(): Promise<BottleneckAlert[]>;
   resolveBottleneck(id: string): Promise<BottleneckAlert>;
   fetchAllocationRecommendations(): Promise<AllocationRecommendation[]>;
@@ -130,7 +135,12 @@ export interface AnalyticsService {
 
 export const analyticsService: AnalyticsService = {
   summarize,
-  fetchForecasts: () => apiRequest<ForecastSummary>("/api/analytics/forecasts"),
+  fetchForecasts: (targetDate?: string) =>
+    apiRequest<ForecastSummary>(
+      targetDate
+        ? `/api/analytics/forecasts?target_date=${encodeURIComponent(targetDate)}`
+        : "/api/analytics/forecasts",
+    ),
   fetchBottlenecks: () => apiRequest<BottleneckAlert[]>("/api/analytics/bottlenecks"),
   resolveBottleneck: (id: string) =>
     apiRequest<BottleneckAlert>(`/api/analytics/bottlenecks/${id}/resolve`, {

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -155,20 +155,37 @@ def analytics_queue(
     return analytics_overview(days=1, _=_, db=db).counters
 
 
+def _parse_target_date(target_date: str | None) -> datetime | None:
+    if not target_date:
+        return None
+    try:
+        return datetime.strptime(target_date.strip(), "%Y-%m-%d")
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400, detail="target_date must be in YYYY-MM-DD format."
+        ) from exc
+
+
 @router.get("/peak-hours", response_model=ForecastSummaryResponse)
 def analytics_peak_hours(
+    target_date: str | None = Query(default=None),
     _: User = Depends(require_roles(UserRole.STAFF, UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ):
-    return generate_peak_hour_forecast(db, persist=False)
+    return generate_peak_hour_forecast(
+        db, target_date=_parse_target_date(target_date), persist=False
+    )
 
 
 @router.get("/forecasts", response_model=ForecastSummaryResponse)
 def analytics_forecasts(
+    target_date: str | None = Query(default=None),
     _: User = Depends(require_roles(UserRole.STAFF, UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ):
-    return generate_peak_hour_forecast(db, persist=True)
+    return generate_peak_hour_forecast(
+        db, target_date=_parse_target_date(target_date), persist=True
+    )
 
 
 @router.get("/bottlenecks", response_model=list[BottleneckAlertResponse])

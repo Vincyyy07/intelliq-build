@@ -44,6 +44,9 @@ class ForecastHourItem(BaseModel):
     hour: int
     hour_label: str
     historical_avg_arrivals: float
+    weekday_avg_arrivals: float = 0.0
+    live_arrivals: int = 0
+    scheduled_appointments: int = 0
     forecast_arrivals: float
     is_peak_predicted: bool
     recommended_counters: int
@@ -52,7 +55,9 @@ class ForecastHourItem(BaseModel):
 class ForecastSummaryResponse(BaseModel):
     target_date: str
     day_of_week: int
+    day_name: str = ""
     methodology: str
+    live_tokens_used: int = 0
     peak_hours: list[str]
     hourly_series: list[ForecastHourItem]
 

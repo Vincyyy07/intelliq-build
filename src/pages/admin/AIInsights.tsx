@@ -27,30 +27,7 @@ import {
   type BottleneckAlert,
   type ForecastSummary,
 } from "@/services/analyticsService";
-import { apiRequest } from "@/services/apiClient";
 import { counterLabel, errorText } from "@/utils/format";
-
-interface AIInsightsPayload {
-  gemini_configured?: boolean;
-  gemini_model?: string | null;
-  evaluation: {
-    train_period: string;
-    test_period: string;
-    test_rows: number;
-    service_time_model: {
-      algorithm: string;
-      metrics: { mae_min: number; rmse_min: number; r2: number };
-    };
-    waiting_time_model: {
-      algorithm: string;
-      metrics: { mae_min: number; rmse_min: number; r2: number };
-    };
-  } | null;
-  top_features?: Record<
-    string,
-    Array<{ feature: string; importance_mean_mae: number }>
-  >;
-}
 
 export function AIInsightsPage() {
   const { state, now, notify } = useApp();
@@ -59,7 +36,10 @@ export function AIInsightsPage() {
   const [allocations, setAllocations] = useState<AllocationRecommendation[]>(
     [],
   );
-  const [mlInsights, setMlInsights] = useState<AIInsightsPayload | null>(null);
+  const [forecastDate, setForecastDate] = useState<string>(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
   const [loading, setLoading] = useState(true);
   const [resolvingId, setResolvingId] = useState<string | null>(null);
 
@@ -71,22 +51,20 @@ export function AIInsightsPage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [fc, bn, al, ml] = await Promise.all([
-        analyticsService.fetchForecasts(),
+      const [fc, bn, al] = await Promise.all([
+        analyticsService.fetchForecasts(forecastDate),
         analyticsService.fetchBottlenecks(),
         analyticsService.fetchAllocationRecommendations(),
-        apiRequest<AIInsightsPayload>("/api/ai/insights"),
       ]);
       setForecast(fc);
       setAlerts(bn.filter((a) => !a.is_resolved));
       setAllocations(al);
-      setMlInsights(ml);
     } catch (err) {
       notify(errorText(err), "error");
     } finally {
       setLoading(false);
     }
-  }, [notify]);
+  }, [notify, forecastDate]);
 
   useEffect(() => {
     void loadAll();
@@ -219,7 +197,6 @@ export function AIInsightsPage() {
     return items;
   }, [summary, forecast, alerts, allocations, state.counters.length]);
 
-  const ev = mlInsights?.evaluation;
   const openCounterRec = allocations.filter((a) =>
     a.action.toLowerCase().includes("open"),
   ).length;
@@ -382,11 +359,22 @@ export function AIInsightsPage() {
           title="Hourly arrival forecast & counter capacity"
           count={forecastHours.length}
           action={
-            forecast ? (
-              <span className="small muted">
-                {forecast.target_date} • {forecast.methodology}
-              </span>
-            ) : undefined
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+              {forecast && (
+                <span className="small muted">
+                  {forecast.day_name ? `${forecast.day_name}, ` : ""}
+                  {forecast.target_date} • {forecast.methodology}
+                </span>
+              )}
+              <input
+                type="date"
+                aria-label="Forecast target date"
+                value={forecastDate}
+                onChange={(e) => {
+                  if (e.target.value) setForecastDate(e.target.value);
+                }}
+              />
+            </div>
           }
         />
         {forecastHours.length === 0 ? (
@@ -400,8 +388,11 @@ export function AIInsightsPage() {
               <thead>
                 <tr>
                   <th>Hour</th>
-                  <th>Historical Avg</th>
-                  <th>Forecast Arrivals</th>
+                  <th>Overall Avg</th>
+                  <th>Weekday Avg</th>
+                  <th>Live Arrivals</th>
+                  <th>Appointments</th>
+                  <th>Blended Forecast</th>
                   <th>Peak Risk</th>
                   <th>Recommended Counters</th>
                 </tr>
@@ -411,7 +402,10 @@ export function AIInsightsPage() {
                   <tr key={h.hour}>
                     <td className="medium-text">{h.hour_label}</td>
                     <td>{h.historical_avg_arrivals.toFixed(1)}</td>
-                    <td>{h.forecast_arrivals.toFixed(1)}</td>
+                    <td>{(h.weekday_avg_arrivals ?? h.historical_avg_arrivals).toFixed(1)}</td>
+                    <td>{h.live_arrivals ?? 0}</td>
+                    <td>{h.scheduled_appointments ?? 0}</td>
+                    <td className="medium-text">{h.forecast_arrivals.toFixed(1)}</td>
                     <td>
                       <Status value={h.is_peak_predicted ? "HIGH" : "ACTIVE"} />
                     </td>
@@ -460,69 +454,6 @@ export function AIInsightsPage() {
           </table>
         </div>
       </section>
-
-      {ev && (
-        <section className="panel section-gap">
-          <PanelHeading
-            icon={Sparkles}
-            title="Deployed ML model metrics (Gradient Boosting Regressor)"
-          />
-          <div className="panel-body">
-            <p className="small muted" style={{ marginBottom: 12 }}>
-              Chronological held-out test split: {ev.test_period} ({ev.test_rows}{" "}
-              records). Train period: {ev.train_period}.
-            </p>
-            <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Target</th>
-                    <th>Algorithm</th>
-                    <th>MAE (min)</th>
-                    <th>RMSE (min)</th>
-                    <th>R² Score</th>
-                    <th>Top Features (ΔMAE)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="medium-text">Service-Time</td>
-                    <td>{ev.service_time_model.algorithm}</td>
-                    <td>{ev.service_time_model.metrics.mae_min.toFixed(4)}</td>
-                    <td>{ev.service_time_model.metrics.rmse_min.toFixed(4)}</td>
-                    <td>{ev.service_time_model.metrics.r2.toFixed(4)}</td>
-                    <td>
-                      {(mlInsights?.top_features?.service_time ?? [])
-                        .slice(0, 3)
-                        .map(
-                          (f) =>
-                            `${f.feature} (${f.importance_mean_mae.toFixed(3)})`,
-                        )
-                        .join(", ") || "—"}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="medium-text">Waiting-Time</td>
-                    <td>{ev.waiting_time_model.algorithm}</td>
-                    <td>{ev.waiting_time_model.metrics.mae_min.toFixed(4)}</td>
-                    <td>{ev.waiting_time_model.metrics.rmse_min.toFixed(4)}</td>
-                    <td>{ev.waiting_time_model.metrics.r2.toFixed(4)}</td>
-                    <td>
-                      {(mlInsights?.top_features?.waiting_time ?? [])
-                        .slice(0, 3)
-                        .map(
-                          (f) =>
-                            `${f.feature} (${f.importance_mean_mae.toFixed(3)})`,
-                        )
-                        .join(", ") || "—"}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      )}
     </>
   );
 }

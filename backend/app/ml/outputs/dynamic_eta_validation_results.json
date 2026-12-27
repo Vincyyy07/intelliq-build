@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-26T12:02:44.123073+00:00",
+  "generated_at_utc": "2026-12-27T13:00:43.146834+00:00",
   "blending_formula": "0.65 * remaining_ahead_min + 0.35 * ml_wait_min (weights preserved unchanged)",
   "scenarios": [
     {
@@ -10,7 +10,7 @@
       "before_wait_min": null,
       "after_position": 1,
       "after_wait_min": 0,
-      "db_verified": "Persisted status=WAITING, pred_svc=3.09m",
+      "db_verified": "Persisted status=WAITING, pred_svc=3.1m",
       "ws_notification_verified": "Notification row created + broadcast_queue_update(TOKEN_CREATED)"
     },
     {
@@ -54,7 +54,7 @@
       "before_wait_min": 4,
       "after_position": 2,
       "after_wait_min": 2,
-      "db_verified": "remaining_ahead clamped to 0.0m; ml_wait=3.54m (used_ml=True) -> non-negative wait",
+      "db_verified": "remaining_ahead clamped to 0.0m; ml_wait=3.55m (used_ml=True) -> non-negative wait",
       "ws_notification_verified": "Dynamic recalculation via token_to_response on poll/WS refresh"
     },
     {
@@ -73,7 +73,7 @@
       "scenario": "Staff marks a token as missed",
       "subject": "C1-002 -> MISSED (viewing C1-003)",
       "before_position": 2,
-      "before_wait_min": 5,
+      "before_wait_min": 6,
       "after_position": 1,
       "after_wait_min": 0,
       "db_verified": "t2 status=MISSED removed from active queue; t3 promoted to pos=1, wait=0m",
@@ -108,8 +108,8 @@
       "before_position": 1,
       "before_wait_min": 0,
       "after_position": 2,
-      "after_wait_min": 5,
-      "db_verified": "t4 priority_score=20 at pos=1; t3 pushed to pos=2, wait=5m",
+      "after_wait_min": 6,
+      "db_verified": "t4 priority_score=20 at pos=1; t3 pushed to pos=2, wait=6m",
       "ws_notification_verified": "Notification(created) + broadcast_queue_update(TOKEN_CREATED)"
     },
     {
@@ -117,10 +117,10 @@
       "scenario": "Regular customer gains priority via waiting-time aging",
       "subject": "C1-003 aged 55m (+25 > 20) overtakes C1-004",
       "before_position": 2,
-      "before_wait_min": 5,
+      "before_wait_min": 6,
       "after_position": 1,
       "after_wait_min": 0,
-      "db_verified": "t3 effective=0+25=25 > t4=20 -> t3 pos=1 (0m), t4 pos=2 (5m)",
+      "db_verified": "t3 effective=0+25=25 > t4=20 -> t3 pos=1 (0m), t4 pos=2 (6m)",
       "ws_notification_verified": "Live priority re-order via ordered_active_tokens()"
     },
     {
@@ -128,7 +128,7 @@
       "scenario": "Token transferred to another counter",
       "subject": "C1-004 -> C2-001 (c1 -> c2)",
       "before_position": 2,
-      "before_wait_min": 5,
+      "before_wait_min": 6,
       "after_position": 1,
       "after_wait_min": 0,
       "db_verified": "Moved atomically to C2-001 at c2; pos=1, wait=0m",
@@ -138,34 +138,34 @@
   "eta_blending_audit": [
     {
       "ahead_count": 1,
-      "remaining_ahead_min": 2.32,
-      "ml_wait_min": 8.51,
+      "remaining_ahead_min": 2.34,
+      "ml_wait_min": 10.86,
       "used_ml": true,
-      "blended_raw_min": 4.49,
-      "final_ceil_min": 5,
-      "overlap_delta_ml_minus_rem": 6.19,
+      "blended_raw_min": 5.32,
+      "final_ceil_min": 6,
+      "overlap_delta_ml_minus_rem": 8.52,
       "counters_open_global": 2,
       "staff_available_global": 1
     },
     {
       "ahead_count": 2,
-      "remaining_ahead_min": 4.64,
-      "ml_wait_min": 14.06,
+      "remaining_ahead_min": 4.68,
+      "ml_wait_min": 15.9,
       "used_ml": true,
-      "blended_raw_min": 7.94,
-      "final_ceil_min": 8,
-      "overlap_delta_ml_minus_rem": 9.42,
+      "blended_raw_min": 8.61,
+      "final_ceil_min": 9,
+      "overlap_delta_ml_minus_rem": 11.22,
       "counters_open_global": 2,
       "staff_available_global": 1
     },
     {
       "ahead_count": 4,
-      "remaining_ahead_min": 9.28,
-      "ml_wait_min": 26.92,
+      "remaining_ahead_min": 9.36,
+      "ml_wait_min": 28.77,
       "used_ml": true,
-      "blended_raw_min": 15.45,
-      "final_ceil_min": 16,
-      "overlap_delta_ml_minus_rem": 17.64,
+      "blended_raw_min": 16.15,
+      "final_ceil_min": 17,
+      "overlap_delta_ml_minus_rem": 19.41,
       "counters_open_global": 2,
       "staff_available_global": 1
     }

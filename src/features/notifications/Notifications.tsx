@@ -24,6 +24,11 @@ import {
   TextLink,
 } from "@/components/ui";
 import { notificationService } from "@/services/notificationService";
+import {
+  isPushEnabled,
+  requestPushPermission,
+  setPushEnabled,
+} from "@/services/store";
 import { relative } from "@/utils/format";
 import type { Notice } from "@/types";
 
@@ -108,11 +113,34 @@ export function NotificationPanel() {
   );
 }
 export function NotificationCenter({ onClose }: { onClose?: () => void }) {
-  const { state, user } = useApp(),
+  const { state, user, notify } = useApp(),
     [onlyUnread, setOnlyUnread] = useState(false),
+    [pushPerm, setPushPerm] = useState<NotificationPermission | "unsupported">(() =>
+      typeof Notification === "undefined" ? "unsupported" : Notification.permission,
+    ),
+    [pushOn, setPushOn] = useState(() => isPushEnabled()),
     { pending, run } = useAction();
   const all = notificationService.list(state, user!.id),
     rows = onlyUnread ? all.filter((n) => !n.read) : all;
+
+  const handleEnablePush = async () => {
+    const res = await requestPushPermission();
+    setPushPerm(res);
+    if (res === "granted") {
+      setPushOn(true);
+      notify("Browser push notifications enabled.");
+    } else if (res === "denied") {
+      notify("Push notifications were blocked in browser settings.", "error");
+    }
+  };
+
+  const handleTogglePush = () => {
+    const next = !pushOn;
+    setPushEnabled(next);
+    setPushOn(next);
+    notify(next ? "Push alerts turned on." : "Push alerts paused.");
+  };
+
   const content = (
     <>
       <div className="notification-controls">
@@ -130,19 +158,44 @@ export function NotificationCenter({ onClose }: { onClose?: () => void }) {
             Unread ({all.filter((n) => !n.read).length})
           </button>
         </div>
-        <button
-          className="text-link"
-          disabled={pending || all.every((n) => n.read)}
-          onClick={() =>
-            run(
-              () => notificationService.read(),
-              "All notifications marked as read.",
-            )
-          }
-        >
-          <CheckCheck size={15} />
-          Mark all read
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+          {pushPerm === "default" && (
+            <button
+              type="button"
+              className="btn secondary small-btn"
+              onClick={() => void handleEnablePush()}
+            >
+              <BellRing size={13} />
+              Enable push
+            </button>
+          )}
+          {pushPerm === "granted" && (
+            <button
+              type="button"
+              className="btn secondary small-btn"
+              onClick={handleTogglePush}
+            >
+              <Bell size={13} />
+              {pushOn ? "Push: On" : "Push: Off"}
+            </button>
+          )}
+          {pushPerm === "denied" && (
+            <span className="small muted">Push blocked</span>
+          )}
+          <button
+            className="text-link"
+            disabled={pending || all.every((n) => n.read)}
+            onClick={() =>
+              run(
+                () => notificationService.read(),
+                "All notifications marked as read.",
+              )
+            }
+          >
+            <CheckCheck size={15} />
+            Mark all read
+          </button>
+        </div>
       </div>
       <div className="notification-list">
         {rows.length ? (

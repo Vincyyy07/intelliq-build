@@ -192,14 +192,55 @@ function mapWorkspace(data: WorkspacePayload): DemoState {
   };
 }
 
-function maybeShowBrowserNotice(title: string, body: string) {
+const PUSH_PREF_KEY = "intelliq.push_enabled";
+
+export function isPushEnabled(): boolean {
+  return localStorage.getItem(PUSH_PREF_KEY) !== "false";
+}
+
+export function setPushEnabled(enabled: boolean): void {
+  localStorage.setItem(PUSH_PREF_KEY, enabled ? "true" : "false");
+}
+
+export async function requestPushPermission(): Promise<
+  NotificationPermission | "unsupported"
+> {
+  if (typeof Notification === "undefined") return "unsupported";
+  if (Notification.permission === "granted") {
+    setPushEnabled(true);
+    return "granted";
+  }
+  const result = await Notification.requestPermission();
+  if (result === "granted") {
+    setPushEnabled(true);
+    try {
+      const n = new Notification("IntelliQ Push Alerts Enabled", {
+        body: "You will receive live queue and appointment updates here.",
+        tag: "intelliq-push-enabled",
+      });
+      n.onclick = () => window.focus();
+    } catch {
+      // Ignore browser notification restrictions
+    }
+  }
+  return result;
+}
+
+function maybeShowBrowserNotice(title: string, body: string, tokenId?: string) {
   if (
     typeof Notification !== "undefined" &&
     Notification.permission === "granted" &&
-    document.visibilityState !== "visible"
+    isPushEnabled()
   ) {
     try {
-      new Notification(title, { body });
+      const n = new Notification(title, {
+        body,
+        tag: tokenId || `${title}-${Date.now()}`,
+      });
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
     } catch {
       // Ignore browser notification restrictions
     }
@@ -284,7 +325,7 @@ export const store = {
               body: msg.body,
               tokenId: msg.token_id ?? undefined,
             });
-            maybeShowBrowserNotice(msg.title, msg.body);
+            maybeShowBrowserNotice(msg.title, msg.body, msg.token_id ?? undefined);
           }
           if (msg.type === "queue_updated" || msg.type === "notification") {
             void store.hydrate();
